@@ -14,7 +14,7 @@ export function buildHexSlatCells(
   layout: number,
   activePalette: string[],
   colorMode: GridConfig['colorAssignmentMode'] = 'manual',
-  defaultColor: string = '#b5bab2',
+  defaultColor: string = '#9ea79f',
   existingCells?: CellData[]
 ): CellData[] {
   const existingMap = new Map<string, CellData>();
@@ -46,7 +46,7 @@ export function buildHexSlatCells(
 export function getHexSlatDefaults(): { config: GridConfig; cells: CellData[] } {
   const layout = 7;
   const diameter = 180;
-  const defaultColor = '#b5bab2';
+  const defaultColor = '#9ea79f';
 
   const cells = buildHexSlatCells(layout, [defaultColor], 'manual', defaultColor);
 
@@ -87,7 +87,7 @@ export function getHexSlatDefaults(): { config: GridConfig; cells: CellData[] } 
       showScrewHoles: false,
       showCenterGusset: false,
       explodedLift: 0,
-      activeColor: '#b5bab2',
+      activeColor: '#9ea79f',
       toolMode: 'height',
       colorAssignmentMode: 'manual',
       colorCount: 4,
@@ -109,7 +109,7 @@ export function handleHexSlatConfigUpdate(
       updates.hexSlatLayout,
       activePalette,
       updates.colorAssignmentMode ?? prevConfig.colorAssignmentMode,
-      updates.activeColor ?? prevConfig.activeColor ?? '#b5bab2',
+      updates.activeColor ?? prevConfig.activeColor ?? '#9ea79f',
       currentCells
     );
   }

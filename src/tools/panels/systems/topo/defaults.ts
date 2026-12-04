@@ -6,7 +6,7 @@
 
 import { CellData, GridConfig } from '../../types/grid';
 
-export const TOPO_DEFAULT_COLOR = '#b5bab2';
+export const TOPO_DEFAULT_COLOR = '#9ea79f';
 export const TOPO_DEFAULT_BASE_COLOR = '#cbd5e1';
 
 export function buildTopoCells(

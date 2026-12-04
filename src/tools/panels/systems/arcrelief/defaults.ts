@@ -15,7 +15,7 @@ export const ARC_RELIEF_PATTERNS: ArcReliefPatternType[] = [
 ];
 
 // Default architectural light gray matte finish
-export const ARC_DEFAULT_COLOR = '#b5bab2';
+export const ARC_DEFAULT_COLOR = '#9ea79f';
 
 // Curated 4×3 composition inspired by the reference architectural relief wall photo:
 // Pairs quarter-arc sweeps, edge semi-arch domes, opposing Truchet twin-arcs, and parallel ribs

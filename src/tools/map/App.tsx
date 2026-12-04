@@ -75,13 +75,13 @@ function loadPersistedSettings(): {
     }
     const parsed = JSON.parse(raw) as unknown;
     const normalized = normalizeConfigPayload(parsed, { resetExplodeOnLoad: true });
-    const priorDefaults = (parsed as { defaultColorVersion?: number }).defaultColorVersion !== 3;
+    const priorDefaults = (parsed as { defaultColorVersion?: number }).defaultColorVersion !== 4;
     const layers = priorDefaults
       ? {
           ...normalized.layers,
-          baseColor: ['#f4f4f0', '#d8d5ca'].includes(normalized.layers.baseColor.toLowerCase())
+          baseColor: ['#f4f4f0', '#d8d5ca', '#d1ccbf'].includes(normalized.layers.baseColor.toLowerCase())
             ? DEFAULT_LAYERS.baseColor : normalized.layers.baseColor,
-          buildingColor: ['#f4f4f0', '#c4c6bf'].includes(normalized.layers.buildingColor.toLowerCase())
+          buildingColor: ['#f4f4f0', '#c4c6bf', '#b3b8b2'].includes(normalized.layers.buildingColor.toLowerCase())
             ? DEFAULT_LAYERS.buildingColor : normalized.layers.buildingColor,
         }
       : normalized.layers;
@@ -177,7 +177,7 @@ export default function App() {
       window.localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
-          defaultColorVersion: 3,
+          defaultColorVersion: 4,
           dimensions,
           layers,
           frame,

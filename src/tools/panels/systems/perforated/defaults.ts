@@ -14,7 +14,7 @@ export const PERFORATED_SIBLING_PATTERNS: PerforatedSiblingPattern[] = [
   'split',
 ];
 
-export const PERFORATED_DEFAULT_COLOR = '#b5bab2';
+export const PERFORATED_DEFAULT_COLOR = '#9ea79f';
 export const PERFORATED_DEFAULT_BASE_COLOR = '#1e293b';
 
 function buildPerforatedPresetCell(
