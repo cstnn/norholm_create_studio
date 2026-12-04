@@ -71,4 +71,8 @@
 
 /* Workshop identity and a muted terracotta CAD stage for pale geometry. */
 .card-top{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}.card-bottom .card-category{display:block;margin-bottom:12px}.card-bottom p{min-height:84px;font-size:15px}.card-art{inset:30px 0 42%;background:#f2f5f2}
-.tool-map main,.tool-relief main>div:nth-child(2),.tool-panels canvas,.tool-relief main>div:nth-child(2)>div{background:#78645a!important}.tool-map main .pointer-events-none.absolute,.tool-map main .pointer-events-none.absolute span{color:white!important;text-shadow:0 1px 2px #4d3e3799!important}
+.tool-map main,.tool-relief main>div:nth-child(2),.tool-panels canvas,.tool-relief main>div:nth-child(2)>div{background:#29483d!important}.tool-map main .pointer-events-none.absolute,.tool-map main .pointer-events-none.absolute span{color:white!important;text-shadow:0 1px 2px #18352a99!important}
+
+/* Configuration belongs beside the active tool name. */
+.studio-toolbar>.studio-config-toggle{margin-left:12px;margin-right:auto;flex:none}
+@media(max-width:900px){.studio-toolbar>.studio-config-toggle{margin-left:0;padding:9px;min-width:38px;justify-content:center}.studio-toolbar{gap:7px}.studio-tool-title{gap:6px}}

@@ -194,7 +194,7 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
     canvas.addEventListener('webglcontextrestored', handleRestored);
 
     const scene = new THREE.Scene();
-    const bgHex = 0x78645a;
+    const bgHex = 0x29483d;
     scene.background = new THREE.Color(bgHex);
     scene.fog = new THREE.Fog(bgHex, 1500, 4200);
     sceneRef.current = scene;

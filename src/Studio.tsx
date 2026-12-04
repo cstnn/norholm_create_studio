@@ -52,10 +52,10 @@ export default function Studio() {
     <header className="studio-header">
       <a className="studio-brand" href="#home" aria-label="NORHOLM Digital Workshop home"><img src={`${import.meta.env.BASE_URL}brand/norholm-icon.png`} alt=""/><span>NORHOLM <strong>Digital Workshop</strong></span></a>
       <nav className="studio-nav" aria-label="Tools"><a href="#home" className={route === 'home' ? 'selected' : ''} aria-current={route === 'home' ? 'page' : undefined}>Overview</a>{tools.map(({id,label,Icon}) => <a key={id} href={`#${id}`} className={route === id ? 'selected' : ''} aria-current={route === id ? 'page' : undefined}><Icon size={17}/><span>{label}</span></a>)}</nav>
-      {route !== 'home' && <button className="studio-config-toggle" onClick={() => setSidebarOpen(v => !v)} aria-label={sidebarOpen ? 'Hide configuration' : 'Show configuration'} aria-expanded={sidebarOpen}><SlidersHorizontal size={17}/><span>Configuration</span>{sidebarOpen ? <ChevronUp size={14}/> : <ChevronDown size={14}/>}</button>}
     </header>
     {active && <div className="studio-toolbar">
       <div className="studio-tool-title"><span className="studio-tool-icon"><active.Icon size={18}/></span><div><strong>{active.label}</strong><small>{active.detail}</small></div></div>
+      <button className="studio-config-toggle" onClick={() => setSidebarOpen(v => !v)} aria-label={sidebarOpen ? 'Hide configuration' : 'Show configuration'} aria-expanded={sidebarOpen}><SlidersHorizontal size={17}/><span>Configuration</span>{sidebarOpen ? <ChevronUp size={14}/> : <ChevronDown size={14}/>}</button>
       <div className="studio-actions">
         <input ref={inputRef} className="sr-only" type="file" accept=".json,application/json" aria-label="Import configuration JSON" onChange={event => {const file=event.target.files?.[0]; if(file) dispatchStudioCommand({action:'importConfig',file}); event.target.value='';}}/>
         <button type="button" onClick={() => inputRef.current?.click()} title="Import configuration JSON"><FileUp size={16}/><span>Import config</span></button>

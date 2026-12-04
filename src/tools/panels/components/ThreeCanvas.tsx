@@ -110,8 +110,8 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
     })();
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x78645a);
-    scene.fog = new THREE.FogExp2(0x78645a, 0.00055);
+    scene.background = new THREE.Color(0x29483d);
+    scene.fog = new THREE.FogExp2(0x29483d, 0.00055);
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(
@@ -180,7 +180,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
     scene.add(ambLight);
 
     const groundSize = 800;
-    const gridHelper = new THREE.GridHelper(groundSize, 80, 0x9a8b81, 0x8c7b70);
+    const gridHelper = new THREE.GridHelper(groundSize, 80, 0x658175, 0x496a5c);
     gridHelper.position.y = -0.05;
     scene.add(gridHelper);
 
