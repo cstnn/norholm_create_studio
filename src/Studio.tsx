@@ -39,10 +39,10 @@ function Landing() {
 export default function Studio() {
   const [route, setRoute] = useState<Route>(initialRoute);
   const [reliefPanel, setReliefPanel] = useState<'create'|'layers'>('create');
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() => !window.matchMedia('(max-width:900px)').matches);
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    const onHash = () => { setRoute(initialRoute()); setSidebarOpen(true); };
+    const onHash = () => { setRoute(initialRoute()); setSidebarOpen(!window.matchMedia('(max-width:900px)').matches); };
     addEventListener('hashchange', onHash);
     return () => removeEventListener('hashchange', onHash);
   }, []);
