@@ -287,7 +287,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#F3F4F1');
-    scene.fog = new THREE.Fog('#0B0D11', 1000, 2400);
+    scene.fog = new THREE.Fog('#E4E8E4', 1000, 2400);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
