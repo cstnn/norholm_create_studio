@@ -110,8 +110,8 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
     })();
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0f172a);
-    scene.fog = new THREE.FogExp2(0x0f172a, 0.0018);
+    scene.background = new THREE.Color(0xf3f4f1);
+    scene.fog = new THREE.FogExp2(0xf3f4f1, 0.0018);
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(
