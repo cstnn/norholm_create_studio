@@ -1,0 +1,20 @@
+@import "tailwindcss";
+:root {font-family: Inter, 'DM Sans', system-ui, sans-serif;color:#e8edf5;background:#0b1019;color-scheme:dark}
+*{box-sizing:border-box}html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}button,a{cursor:pointer}
+.studio-shell{height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#0b1019}
+.studio-header{height:64px;flex:none;display:flex;align-items:center;gap:32px;padding:0 24px;background:#101722;border-bottom:1px solid #293447;z-index:60}
+.studio-brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;white-space:nowrap;font-size:15px;font-weight:650;letter-spacing:.03em}.studio-brand img{width:32px;height:32px;object-fit:contain}.studio-brand strong{font-weight:450;color:#b9c9dd}
+.studio-nav{display:flex;align-items:center;gap:5px;height:100%;overflow:auto}.studio-nav a{display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:9px;text-decoration:none;color:#aab8ca;font-size:14px;white-space:nowrap}.studio-nav a:hover,.studio-nav a.selected{background:#22334a;color:#fff}.studio-nav a.selected{box-shadow:inset 0 0 0 1px #365474}
+.studio-config-toggle{margin-left:auto;display:flex;align-items:center;gap:8px;padding:9px 12px;color:#c5d5e8;background:#1a293b;border:1px solid #34465c;border-radius:8px;font-size:14px;white-space:nowrap}
+.studio-subhead{height:44px;flex:none;display:flex;align-items:center;gap:13px;padding:0 22px;background:#141d2a;border-bottom:1px solid #293447;font-size:14px;font-weight:650}.studio-subhead small{font-size:13px;color:#91a5bc;font-weight:400}.studio-section-tabs{display:flex;gap:4px;margin-left:auto}.studio-section-tabs button{font-size:13px;padding:6px 11px;border-radius:6px;background:transparent;color:#9eb0c4}.studio-section-tabs button[aria-pressed=true]{background:#2b4666;color:#fff}
+.tool-host{flex:1;min-height:0;position:relative;overflow:hidden}.tool-host>div,.tool-host>div>div{max-height:100%;max-width:100%}.tool-host .h-screen,.tool-host .min-h-screen{height:100%;min-height:0}.tool-host .w-screen{width:100%}.studio-loading{padding:30px;color:#b6c7d9}
+/* One configuration column in every tool. Existing processing and viewports remain isolated. */
+.tool-map aside,.tool-map [data-sidebar],.tool-relief aside,.tool-panels aside{color:#e8edf5}
+.tool-relief main{position:relative}.tool-relief main>div:nth-child(1),.tool-relief main>div:nth-child(3){position:absolute;right:0;top:0;bottom:0;width:380px!important;max-width:100%;z-index:25;background:#121b29;overflow:auto;display:flex!important}.tool-relief main>div:nth-child(2){display:flex!important;width:auto!important;margin-right:380px}.tool-relief.relief-create main>div:nth-child(3),.tool-relief.relief-layers main>div:nth-child(1){display:none!important}.tool-relief main>div:nth-child(1)>*,.tool-relief main>div:nth-child(3)>*{width:100%!important;max-width:100%!important}.tool-relief > div > div.lg\:hidden{display:none!important}
+.tool-panels aside{position:absolute!important;top:0!important;bottom:0!important;right:0!important;width:380px!important}.tool-panels .fixed.top-18{top:12px!important}
+.sidebar-closed.tool-relief main>div:nth-child(1),.sidebar-closed.tool-relief main>div:nth-child(3){display:none!important}.sidebar-closed.tool-relief main>div:nth-child(2){margin-right:0}.sidebar-closed.tool-panels aside,.sidebar-closed.tool-map aside{display:none!important}
+@media(max-width:850px){.studio-header{gap:10px;padding:0 10px}.studio-brand span{display:none}.studio-nav a{padding:9px}.studio-nav a span{display:none}.studio-config-toggle span,.studio-subhead small{display:none}.tool-relief main>div:nth-child(1),.tool-relief main>div:nth-child(3){width:min(380px,100%)!important}.tool-relief main>div:nth-child(2){margin-right:0}.studio-subhead{padding:0 12px}.studio-section-tabs button{font-size:12px}}
+
+.tool-host aside{border-color:#344357!important;background-color:#172230!important}
+.tool-host input,.tool-host select,.tool-host button{font-family:inherit}
+.tool-map.sidebar-closed main{width:100%}
