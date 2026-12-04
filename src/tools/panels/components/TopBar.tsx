@@ -270,6 +270,9 @@ export const TopBar: React.FC<TopBarProps> = ({
             <span>3MF</span>
           </button>
 
+          <details className="studio-panel-more relative">
+            <summary className="cursor-pointer rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">More</summary>
+            <div className="absolute right-0 top-full z-30 flex gap-2 rounded-lg border border-slate-200 bg-white p-2 shadow-sm">
           <button
             onClick={onExportStl}
             disabled={exportDisabled}
@@ -289,11 +292,15 @@ export const TopBar: React.FC<TopBarProps> = ({
             <Archive className="w-3.5 h-3.5" />
             <span>{isExportingZip ? 'Packing...' : 'ZIP'}</span>
           </button>
+            </div>
+          </details>
         </div>
       </div>
 
       {/* Secondary Bar: System-Accurate Engineering Telemetry */}
-      <div className="flex items-center justify-between px-6 py-1.5 bg-slate-900/60 border-b border-slate-800/40 text-[11px] font-mono tabular-nums text-slate-400 pointer-events-auto">
+      <details className="studio-panel-telemetry pointer-events-auto border-b border-slate-200 bg-white px-4 py-1.5 text-[11px] font-mono text-zinc-600">
+        <summary className="cursor-pointer whitespace-nowrap">Plate {config.dimensions.width}×{config.dimensions.depth} mm · {telemetry.items[0]?.label}: {telemetry.items[0]?.value} · Details</summary>
+        <div className="flex items-center justify-between gap-4 pt-2">
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-none whitespace-nowrap">
           {telemetry.items.map((chip, idx) => {
             const colorClass =
@@ -340,7 +347,8 @@ export const TopBar: React.FC<TopBarProps> = ({
             </>
           )}
         </div>
-      </div>
+        </div>
+      </details>
     </header>
   );
 };

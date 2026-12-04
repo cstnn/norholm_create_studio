@@ -49,6 +49,7 @@ interface LeftSidebarProps {
   stackRationale: string;
   bands: ColorBand[];
   onUploadFile: (file: File) => void;
+  onTryExample: () => void;
   onReoptimizeStack: () => void;
 }
 
@@ -85,6 +86,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   stackRationale,
   bands,
   onUploadFile,
+  onTryExample,
   onReoptimizeStack,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -142,9 +144,11 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
 
   return (
     <aside className="w-full lg:w-[318px] shrink-0 h-full bg-[#13161C] border-r border-white/10 flex flex-col overflow-y-auto">
-      <div className="p-4 space-y-5">
+      <div className="studio-relief-settings p-4 space-y-5">
         {/* Step 1: Artwork Image Prompt Guide */}
-        <section className="space-y-2.5">
+        <details className="studio-prompt-assist space-y-2.5">
+          <summary className="cursor-pointer text-xs font-semibold">Prompt assistance</summary>
+          <div className="space-y-2.5 pt-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
               <Sparkles className="w-3.5 h-3.5 text-blue-400 shrink-0" />
@@ -254,20 +258,23 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
               )}
             </button>
           </div>
-        </section>
+          </div>
+        </details>
 
-        <div className="h-px bg-white/10" />
+        <div className="studio-onboarding-divider h-px bg-white/10" />
 
-        {/* Step 2: Upload Image & Palette Section */}
-        <section className="space-y-3">
+        {/* Upload Image & Palette Section */}
+        <section className="studio-upload-section space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-white tracking-tight">
-              Step 2 · Upload & Colors
+              Upload image
             </h2>
             <span className="font-mono text-[11px] text-slate-400 tabular-nums">
               {pictureWidthMm} × {pictureHeightMm} mm
             </span>
           </div>
+
+          <button type="button" onClick={onTryExample} className="studio-try-example text-xs font-medium">Try example artwork</button>
 
           {/* Drag-and-drop Upload Zone */}
           <div

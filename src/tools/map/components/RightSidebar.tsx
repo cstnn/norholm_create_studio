@@ -105,6 +105,7 @@ export function RightSidebar({
   isExporting,
 }: RightSidebarProps) {
   const [pendingSpan, setPendingSpan] = useState(dimensions.coverageMeters);
+  const [showPalettePreview, setShowPalettePreview] = useState(false);
 
   useEffect(() => {
     setPendingSpan(dimensions.coverageMeters);
@@ -137,6 +138,9 @@ export function RightSidebar({
     stats,
     print3mfOptions,
   );
+  const reducedLayers: LayerStyleConfig = { ...layers, parksColor: layers.baseColor, roadColor: layers.buildingColor, contourColor: layers.buildingColor, elevationBandsEnabled: false };
+  const reducedFrame: FrameConfig = { ...frame, frameColorHex: layers.buildingColor, backPlateColorHex: layers.buildingColor, nameplate: { ...frame.nameplate, textColor: layers.buildingColor } };
+  const reducedReadiness = computePrintReadiness(dimensions, reducedLayers, reducedFrame, includeFrameSeparatePlate3mf, stats, print3mfOptions);
   const coordFormatted = formatCoordinatesLabel(location.lat, location.lng);
 
   const updateRestFoot = (patch: Partial<RestFootConfig>) => {
@@ -2091,7 +2095,7 @@ export function RightSidebar({
             <section className="space-y-1.5 border-t border-[#434a56] pt-3 text-[11px] text-zinc-300">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="font-semibold text-zinc-100">
-                  {readiness.filaments.length} filaments:
+                  {readiness.filaments.length} filament colors · {readiness.exceedsFourFilaments ? '2+ AMS capacity' : '4-slot AMS compatible'}:
                 </span>
                 {readiness.filaments.map((f) => (
                   <span
@@ -2108,6 +2112,14 @@ export function RightSidebar({
                 ))}
               </div>
 
+              {readiness.exceedsFourFilaments && <div className="rounded-md border border-amber-400/40 p-2 text-xs">
+                <button type="button" className="font-semibold text-amber-700 underline" onClick={() => setShowPalettePreview(value => !value)}>Reduce palette to four colors</button>
+                {showPalettePreview && <div className="mt-2 space-y-2">
+                  <p>Preview: parks merge with base; roads and contours merge with buildings; frame, back plate and nameplate share the building color. Elevation bands turn off.</p>
+                  <p>Projected capacity: {reducedReadiness.filaments.length} colors.</p>
+                  <button type="button" disabled={reducedReadiness.filaments.length > 4} className="rounded bg-emerald-700 px-2 py-1 text-white disabled:opacity-50" onClick={() => { onChangeLayers(reducedLayers); onChangeFrame(reducedFrame); setShowPalettePreview(false); }}>Apply palette</button>
+                </div>}
+              </div>}
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono tabular-nums text-zinc-100">
                 <span>{readiness.estimatedLayers} layers</span>
                 <span aria-hidden="true" className="text-zinc-500">·</span>

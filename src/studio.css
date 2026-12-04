@@ -139,3 +139,59 @@
 /* Small architectural product studies for each landing entry. */
 .card-art{display:grid;place-items:center;background:#f2f4ef;border:1px solid #e8ebe5}
 .card-art img{display:block;width:100%;height:100%;object-fit:contain;filter:none}
+
+/* Phone layout: full-width settings or full-width preview, never a 164px control strip. */
+.studio-mobile-view-label{display:none}
+.studio-actions button:disabled,.studio-config-toggle:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:760px){
+ .studio-config-toggle .studio-config-label{display:none}
+ .studio-config-toggle .studio-mobile-view-label{display:inline}
+ .studio-toolbar>.studio-config-toggle{margin-left:auto;margin-right:0;gap:4px}
+ .studio-toolbar .studio-actions{gap:3px}
+ .studio-toolbar .studio-actions button{width:32px;height:34px}
+ .tool-host:not(.sidebar-closed) .studio-sidebar-header{width:100%!important}
+ .tool-map:not(.sidebar-closed)>div>header,.tool-map:not(.sidebar-closed) main{display:none!important}
+ .tool-map:not(.sidebar-closed)>div>div.relative.flex.flex-1{display:block}
+ .tool-map:not(.sidebar-closed) aside{width:100%!important;max-width:100%!important;height:100%!important;max-height:none}
+ .tool-relief:not(.sidebar-closed)>div>header,.tool-relief:not(.sidebar-closed) main>div:nth-child(2){display:none!important}
+ .tool-relief:not(.sidebar-closed) main>div:nth-child(1),.tool-relief:not(.sidebar-closed) main>div:nth-child(3){width:100%!important;max-width:100%;margin:0}
+ .tool-relief:not(.sidebar-closed)>.studio-sidebar-header,.tool-relief:not(.sidebar-closed)>.studio-sidebar-tabs{width:100%!important}
+ .tool-panels:not(.sidebar-closed):not(:has(.panel-catalogue))>div>header,.tool-panels:not(.sidebar-closed):not(:has(.panel-catalogue))>div>.cursor-crosshair{display:none!important}
+ .tool-panels:not(.sidebar-closed):not(:has(.panel-catalogue)) aside{width:100%!important;max-width:100%!important}
+ .tool-panels:not(.sidebar-closed):not(:has(.panel-catalogue))>.studio-sidebar-header{width:100%!important}
+ .tool-map.sidebar-closed>div>div.relative.flex.flex-1{flex-direction:row}
+ .tool-relief.sidebar-closed main>div:nth-child(2){margin-left:0;width:100%!important}
+ .tool-panels.sidebar-closed>div>.cursor-crosshair{width:100%!important;margin-left:0}
+}
+/* Let the Map preset strip start after the configuration header. */
+@media(min-width:761px){.tool-map:not(.sidebar-closed)>div>header>div:first-child{padding-left:365px!important;overflow-x:auto}}
+/* Upload comes first; optional prompt help follows it. */
+.studio-relief-settings{display:flex;flex-direction:column}
+.studio-upload-section{order:0}.studio-onboarding-divider{order:1}.studio-prompt-assist{order:2}
+.studio-relief-settings>:not(.studio-upload-section):not(.studio-onboarding-divider):not(.studio-prompt-assist){order:3}
+.studio-prompt-assist{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface)}
+.studio-prompt-assist summary{color:var(--accent)}
+.studio-try-example{color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--surface)}
+/* Light modal and one set of ChromaLayer view controls. */
+.tool-relief>div>header nav{display:none!important}
+.studio-swap-guide{background:#18181b66!important}
+.studio-swap-guide>div{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:0 2px 8px #00000012!important}
+.studio-swap-guide [class*="text-white"],.studio-swap-guide [class*="text-slate-2"],.studio-swap-guide [class*="text-slate-3"]{color:var(--ink)!important}
+.studio-swap-guide [class*="text-slate-4"],.studio-swap-guide [class*="text-slate-5"]{color:var(--muted)!important}
+.studio-swap-guide [class*="bg-[#"],.studio-swap-guide [class*="bg-slate-"]{background:var(--surface)!important}
+.studio-swap-guide [class*="border-white"],.studio-swap-guide [class*="border-slate-"]{border-color:var(--line)!important}
+.studio-swap-guide button[class*="bg-blue-"]{background:var(--accent)!important;color:white!important}
+
+@media(min-width:761px) and (max-width:1300px){
+ .tool-map header nav[aria-label="Featured cities"]{display:none!important}
+ .tool-map header div:has(> select[aria-label="Featured city presets"]){display:flex!important}
+}
+
+/* Compact wall-panel commands and expandable technical details. */
+.studio-panel-more summary{list-style:none;color:var(--ink)}
+.studio-panel-more summary::-webkit-details-marker,.studio-panel-telemetry summary::-webkit-details-marker{display:none}
+.studio-panel-more[open]>div{min-width:170px;box-shadow:0 2px 8px #00000014}
+.studio-panel-more[open]>div button{color:var(--ink)!important;background:var(--surface)!important;border-color:var(--line)!important}
+.studio-panel-telemetry summary{color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.studio-panel-telemetry[open]>div{max-width:100%;overflow:auto;white-space:nowrap}
+.studio-stage-select select{background:transparent;color:var(--ink);padding-left:6px;outline:none}

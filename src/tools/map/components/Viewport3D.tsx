@@ -99,6 +99,23 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
+  const manualCameraRef = useRef(false);
+  const lastFitSizeRef = useRef('');
+  const fitMap = () => {
+    const camera = cameraRef.current;
+    const controls = controlsRef.current;
+    const element = mountRef.current;
+    const assembly = assemblyRef.current;
+    if (!camera || !controls || !element || !assembly) return;
+    const span = Math.max(assembly.stats.outerWidthMm, assembly.stats.outerHeightMm);
+    const aspect = Math.max(.45, element.clientWidth / Math.max(1, element.clientHeight));
+    const distance = Math.min(3000, Math.max(320, span * 1.65 / Math.min(1, aspect)));
+    camTransitionRef.current.active = false;
+    controls.target.set(0, 8, 0);
+    camera.position.copy(new THREE.Vector3(.75, .9, .9).normalize().multiplyScalar(distance));
+    controls.update();
+    requestRenderRef.current();
+  };
   const assemblyRef = useRef<MapSceneAssembly | null>(null);
   const shadowPlaneRef = useRef<THREE.Mesh | null>(null);
   const requestRenderRef = useRef<() => void>(() => {});
@@ -116,6 +133,7 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
 
   useImperativeHandle(ref, () => ({
     setCameraPreset(preset: CameraPreset) {
+      manualCameraRef.current = true;
       const span = Math.max(dimensions.widthMm, dimensions.heightMm);
       const dist = span * 1.25;
       if (preset === 'top') {
@@ -364,6 +382,7 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
     requestRenderRef.current = requestRender;
 
     const handleControlsStart = () => {
+      manualCameraRef.current = true;
       camTransitionRef.current.active = false;
     };
     const handleControlsChange = () => {
@@ -378,6 +397,7 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      if (!manualCameraRef.current) fitMap();
       requestRender();
     });
     resizeObserver.observe(container);
@@ -444,6 +464,12 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
 
     scene.add(assembly.root);
     assemblyRef.current = assembly;
+    const fitSize = `${assembly.stats.outerWidthMm}x${assembly.stats.outerHeightMm}`;
+    if (fitSize !== lastFitSizeRef.current) {
+      lastFitSizeRef.current = fitSize;
+      manualCameraRef.current = false;
+      fitMap();
+    }
 
     if (shadowPlaneRef.current) {
       const shadowScaleW = (assembly.stats.outerWidthMm * 1.48) / 320;

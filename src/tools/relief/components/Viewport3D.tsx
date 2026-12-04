@@ -248,6 +248,23 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     requestRender: () => void;
     isSoftwareGl: boolean;
   } | null>(null);
+  const manualCameraRef = useRef(false);
+  const fitSizeRef = useRef({ width: settings.pictureWidthMm, height: settings.pictureHeightMm });
+  fitSizeRef.current = { width: settings.pictureWidthMm, height: settings.pictureHeightMm };
+  const lastFitSizeRef = useRef('');
+  const fitCurrentView = () => {
+    const st = sceneRef.current;
+    const element = mountRef.current;
+    if (!st || !element) return;
+    const { width, height } = fitSizeRef.current;
+    const aspect = Math.max(.45, element.clientWidth / Math.max(1, element.clientHeight));
+    const distance = Math.min(1800, Math.max(270, Math.max(width, height) * 1.95 / Math.min(1, aspect)));
+    st.camAnim.active = false;
+    st.controls.target.set(0, 2, 0);
+    st.camera.position.copy(new THREE.Vector3(154, 174, 184).normalize().multiplyScalar(distance));
+    st.controls.update();
+    st.requestRender();
+  };
 
   useEffect(() => {
     const container = mountRef.current;
@@ -607,6 +624,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     };
 
     const onControlStart = () => {
+      manualCameraRef.current = true;
       if (sceneRef.current) {
         sceneRef.current.camAnim.active = false;
       }
@@ -623,11 +641,12 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
+        if (!manualCameraRef.current) fitCurrentView();
         requestRender();
       }
     });
     resizeObserver.observe(container);
-
+    fitCurrentView();
     requestRender();
 
     return () => {
@@ -681,6 +700,12 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     st.keyLight.shadow.camera.bottom = -bound;
     st.keyLight.shadow.camera.updateProjectionMatrix();
 
+    const fitKey = `${settings.pictureWidthMm}x${settings.pictureHeightMm}`;
+    if (fitKey !== lastFitSizeRef.current) {
+      lastFitSizeRef.current = fitKey;
+      manualCameraRef.current = false;
+      fitCurrentView();
+    }
     st.requestRender();
   }, [settings.pictureWidthMm, settings.pictureHeightMm]);
 
@@ -1157,6 +1182,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
       settings.pictureWidthMm,
       settings.pictureHeightMm
     );
+    manualCameraRef.current = true;
     st.camAnim.targetPos.set(...cfg.pos);
     st.camAnim.targetLook.set(...cfg.target);
     st.camAnim.active = true;

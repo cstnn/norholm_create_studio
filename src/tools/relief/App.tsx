@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { STUDIO_COMMAND_EVENT, type StudioCommand } from '../../studioCommands';
+import { STUDIO_COMMAND_EVENT, STUDIO_EXPORT_STATE_EVENT, type StudioCommand } from '../../studioCommands';
 import { Download } from 'lucide-react';
 import { LeftSidebar } from './components/LeftSidebar';
 import { RightSidebar } from './components/RightSidebar';
@@ -161,6 +161,11 @@ export default function App() {
     useState<MaterialEstimate | null>(null);
   const [validationReport, setValidationReport] =
     useState<ExportValidationReport | null>(null);
+
+  const canExport = !processingStatus.active && !isExporting && bandGeometries.length > 0 && validationReport?.valid !== false;
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(STUDIO_EXPORT_STATE_EVENT, { detail: { tool: 'relief', ready: canExport } }));
+  }, [canExport]);
 
   const activeImageRef = useRef<HTMLImageElement | null>(null);
   const workerRef = useRef<ReliefWorkerClient | null>(null);
@@ -901,13 +906,13 @@ export default function App() {
   useEffect(() => {
     const onCommand = (event: Event) => {
       const command = (event as CustomEvent<StudioCommand>).detail;
-      if (command.action === 'export3mf') handleExport3MF();
+      if (command.action === 'export3mf' && canExport) handleExport3MF();
       if (command.action === 'exportConfig') handleExportConfig();
       if (command.action === 'importConfig') void handleImportConfig(command.file);
     };
     window.addEventListener(STUDIO_COMMAND_EVENT, onCommand);
     return () => window.removeEventListener(STUDIO_COMMAND_EVENT, onCommand);
-  }, [handleExport3MF, handleExportConfig, handleImportConfig]);
+  }, [handleExport3MF, handleExportConfig, handleImportConfig, canExport]);
 
   return (
     <div className="h-screen w-screen flex flex-col bg-[#0B0D11] text-[#E6E8EE] overflow-hidden">
@@ -951,7 +956,7 @@ export default function App() {
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
-            disabled={isExporting || bandGeometries.length === 0}
+            disabled={!canExport}
             onClick={handleExport3MF}
             data-studio-native-action
             className="flex items-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 px-3.5 py-2 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
@@ -1015,6 +1020,7 @@ export default function App() {
             stackRationale={stackRationale}
             bands={bands}
             onUploadFile={handleUploadFile}
+            onTryExample={() => { setSourcePreviewUrl(svgToDataUrl(INITIAL_ARTWORK.svg)); setIsSvgSource(true); setArtworkTitle(INITIAL_ARTWORK.title); }}
             onReoptimizeStack={handleReoptimizeStack}
           />
         </div>
@@ -1059,6 +1065,7 @@ export default function App() {
             standParts={standParts}
             activeImageEl={activeImageEl}
             isExporting={isExporting}
+            canExport={canExport}
             isolatedBandIndex={isolatedBandIndex}
             onToggleIsolateBand={handleToggleIsolateBand}
             materialEstimate={materialEstimate}

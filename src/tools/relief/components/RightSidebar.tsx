@@ -47,6 +47,7 @@ interface RightSidebarProps {
   standParts?: StandPartGeometryData[];
   activeImageEl: HTMLImageElement | null;
   isExporting: boolean;
+  canExport: boolean;
   isolatedBandIndex?: number | null;
   onToggleIsolateBand?: (idx: number) => void;
   materialEstimate?: MaterialEstimate | null;
@@ -167,6 +168,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
   standParts = [],
   activeImageEl,
   isExporting,
+  canExport,
   isolatedBandIndex = null,
   onToggleIsolateBand,
   materialEstimate = null,
@@ -1825,11 +1827,12 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-400">Est. Print Time</span>
+                <span className="text-slate-400">Est. Time · all plates</span>
                 <span className="font-mono text-slate-200 tabular-nums">
                   ~{formatPrintDuration(materialEstimate.estimatedPrintMinutes)}
                 </span>
               </div>
+              <p className="text-[10px] text-slate-500 leading-snug">Geometry-based estimate for artwork, frame, back and stand plates shown above. Slicer settings, travel and material swaps may change actual print time.</p>
             </>
           )}
 
@@ -1868,7 +1871,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
       <div className="p-4 border-t border-white/10 bg-[#13161C] space-y-2">
         <button
           type="button"
-          disabled={isExporting || totalTriangles === 0}
+          disabled={!canExport}
           onClick={onExport3MF}
           className="w-full flex items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 px-4 py-2.5 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap"
         >

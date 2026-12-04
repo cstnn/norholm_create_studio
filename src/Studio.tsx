@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Boxes, ChevronDown, ChevronUp, Download, FileDown, FileUp, Grid3X3, Layers3, Map, SlidersHorizontal } from 'lucide-react';
-import { dispatchStudioCommand } from './studioCommands';
+import { dispatchStudioCommand, STUDIO_EXPORT_STATE_EVENT } from './studioCommands';
 
 const modules = {
   map: lazy(() => import('./tools/map/App')),
@@ -41,11 +41,21 @@ export default function Studio() {
   const [reliefPanel, setReliefPanel] = useState<'create'|'layers'>('create');
   const [sidebarOpen, setSidebarOpen] = useState(() => !window.matchMedia('(max-width:900px)').matches);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [exportReady, setExportReady] = useState(true);
   useEffect(() => {
     const onHash = () => { setRoute(initialRoute()); setSidebarOpen(!window.matchMedia('(max-width:900px)').matches); };
     addEventListener('hashchange', onHash);
     return () => removeEventListener('hashchange', onHash);
   }, []);
+  useEffect(() => {
+    setExportReady(route !== 'relief');
+    const onExportState = (event: Event) => {
+      const state = (event as CustomEvent<{tool: Tool; ready: boolean}>).detail;
+      if (state.tool === route) setExportReady(state.ready);
+    };
+    addEventListener(STUDIO_EXPORT_STATE_EVENT, onExportState);
+    return () => removeEventListener(STUDIO_EXPORT_STATE_EVENT, onExportState);
+  }, [route]);
   const active = tools.find(t => t.id === route);
   const Current = route === 'home' ? null : modules[route];
   return <div className="studio-shell">
@@ -55,12 +65,12 @@ export default function Studio() {
     </header>
     {active && <div className="studio-toolbar">
       <div className="studio-tool-title"><span className="studio-tool-icon"><active.Icon size={18}/></span><div><strong>{active.label}</strong><small>{active.detail}</small></div></div>
-      <button className="studio-config-toggle" onClick={() => setSidebarOpen(v => !v)} aria-label={sidebarOpen ? 'Hide configuration' : 'Show configuration'} aria-expanded={sidebarOpen}><SlidersHorizontal size={17}/><span>Configuration</span>{sidebarOpen ? <ChevronUp size={14}/> : <ChevronDown size={14}/>}</button>
+      <button className="studio-config-toggle" onClick={() => setSidebarOpen(v => !v)} aria-label={sidebarOpen ? 'Show preview' : 'Show configuration'} aria-expanded={sidebarOpen}><SlidersHorizontal size={17}/><span className="studio-config-label">Configuration</span><span className="studio-mobile-view-label">{sidebarOpen ? 'Preview' : 'Settings'}</span>{sidebarOpen ? <ChevronUp size={14}/> : <ChevronDown size={14}/>}</button>
       <div className="studio-actions">
         <input ref={inputRef} className="sr-only" type="file" accept=".json,application/json" aria-label="Import configuration JSON" onChange={event => {const file=event.target.files?.[0]; if(file) dispatchStudioCommand({action:'importConfig',file}); event.target.value='';}}/>
         <button type="button" onClick={() => inputRef.current?.click()} title="Import configuration JSON"><FileUp size={16}/><span>Import config</span></button>
         <button type="button" onClick={() => dispatchStudioCommand({action:'exportConfig'})} title="Export configuration JSON"><FileDown size={16}/><span>Export config</span></button>
-        <button type="button" className="primary" onClick={() => dispatchStudioCommand({action:'export3mf'})} title="Export 3MF"><Download size={16}/><span>Export 3MF</span></button>
+        <button type="button" className="primary" disabled={!exportReady} onClick={() => dispatchStudioCommand({action:'export3mf'})} title={exportReady ? 'Export 3MF' : 'Preparing 3MF geometry'}><Download size={16}/><span>Export 3MF</span></button>
       </div>
     </div>}
     {Current && active ? <div className={`tool-host tool-${route} relief-${reliefPanel} ${sidebarOpen ? '' : 'sidebar-closed'}`} key={route}>

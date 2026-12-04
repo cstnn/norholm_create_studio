@@ -61,6 +61,22 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const requestRef = useRef<number | null>(null);
+  const gridRef = useRef<THREE.GridHelper | null>(null);
+  const manualCameraRef = useRef(false);
+  const lastCompositionRef = useRef('');
+  const [stageBackground, setStageBackground] = useState<'graphite'|'light'|'forest'>('graphite');
+  const fitComposition = () => {
+    const camera = cameraRef.current;
+    const controls = controlsRef.current;
+    const container = containerRef.current;
+    if (!camera || !controls || !container) return;
+    const span = Math.max(boundsRef.current.width, boundsRef.current.depth, configRef.current.dimensions.width, configRef.current.dimensions.depth);
+    const aspect = Math.max(.45, container.clientWidth / Math.max(1, container.clientHeight));
+    const distance = Math.min(1800, Math.max(260, span * 2.6 / Math.min(1, aspect)));
+    controls.target.set(0, Math.min(20, span * .1), 0);
+    camera.position.copy(new THREE.Vector3(1, 1.15, 1.35).normalize().multiplyScalar(distance));
+    controls.update();
+  };
 
   // Tracked scene objects for lifecycle, raycasting, and smooth exploded lift
   const managedMeshesRef = useRef<THREE.Mesh[]>([]);
@@ -110,8 +126,8 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
     })();
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x29483d);
-    scene.fog = new THREE.FogExp2(0x29483d, 0.00055);
+    scene.background = new THREE.Color(0x353c3a);
+    scene.fog = new THREE.FogExp2(0x353c3a, 0.0004);
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(
@@ -143,15 +159,17 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
     controls.dampingFactor = 0.05;
     controls.maxPolarAngle = Math.PI / 2 - 0.02;
     controls.minDistance = 30;
-    controls.maxDistance = 600;
+    controls.maxDistance = 2000;
     controls.target.set(0, 10, 0);
     controlsRef.current = controls;
+    const onManualCamera = () => { manualCameraRef.current = true; };
+    controls.addEventListener('start', onManualCamera);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
     pmremGenerator.dispose();
 
-    const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.25);
+    const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.7);
     keyLight.position.set(150, 220, 120);
     keyLight.castShadow = !isSoftwareGl;
     if (keyLight.castShadow) {
@@ -176,13 +194,14 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
     rimLight.position.set(-180, 100, -180);
     scene.add(rimLight);
 
-    const ambLight = new THREE.AmbientLight(0xffffff, 0.22);
+    const ambLight = new THREE.AmbientLight(0xffffff, 0.35);
     scene.add(ambLight);
 
     const groundSize = 800;
-    const gridHelper = new THREE.GridHelper(groundSize, 80, 0x658175, 0x496a5c);
+    const gridHelper = new THREE.GridHelper(groundSize, 80, 0x58645e, 0x424d48);
     gridHelper.position.y = -0.05;
     scene.add(gridHelper);
+    gridRef.current = gridHelper;
 
     const shadowGeo = new THREE.PlaneGeometry(groundSize, groundSize);
     const shadowMat = new THREE.ShadowMaterial({ opacity: 0.35 });
@@ -203,6 +222,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
+      if (!manualCameraRef.current) fitComposition();
     };
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
@@ -222,6 +242,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
       if (requestRef.current) cancelAnimationFrame(requestRef.current);
       resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
+      controls.removeEventListener('start', onManualCamera);
       controls.dispose();
       renderer.dispose();
       if (container.contains(renderer.domElement)) {
@@ -229,6 +250,15 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
       }
     };
   }, []);
+
+  useEffect(() => {
+    const color = stageBackground === 'light' ? 0xe9ebe6 : stageBackground === 'forest' ? 0x29483d : 0x353c3a;
+    if (sceneRef.current) {
+      sceneRef.current.background = new THREE.Color(color);
+      sceneRef.current.fog = new THREE.FogExp2(color, 0.0004);
+    }
+    if (gridRef.current) gridRef.current.visible = stageBackground !== 'light';
+  }, [stageBackground]);
 
   // 2. Camera Preset Transitions
   useEffect(() => {
@@ -260,6 +290,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
         controls.target.set(0, 15, 0);
         break;
     }
+    manualCameraRef.current = true;
     controls.update();
     if (onCameraPresetHandled) onCameraPresetHandled();
   }, [cameraPresetTrigger, config.dimensions, onCameraPresetHandled]);
@@ -412,6 +443,12 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
         });
 
         updateDimensionHelpers(latestCfg, previewScene.boundsWidth, previewScene.boundsDepth);
+        const signature = `${previewScene.boundsWidth}x${previewScene.boundsDepth}:${cellsRef.current.length}`;
+        if (signature !== lastCompositionRef.current) {
+          lastCompositionRef.current = signature;
+          manualCameraRef.current = false;
+          fitComposition();
+        }
       })
       .catch((err: unknown) => {
         window.clearTimeout(timer);
@@ -641,6 +678,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
         }
       }}
     >
+      <label className="studio-stage-select absolute top-24 right-4 z-20 rounded-md bg-white px-2 py-1 text-xs text-zinc-800 border border-zinc-200">Stage <select value={stageBackground} onChange={event => setStageBackground(event.target.value as 'graphite'|'light'|'forest')} aria-label="CAD background"><option value="graphite">Graphite</option><option value="light">Light studio</option><option value="forest">Forest</option></select></label>
       {/* Interactive Tool Switcher for grid-cell systems */}
       {telemetry.supportsInteractiveClick && (
         <div className="absolute top-20 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 pointer-events-auto max-w-[92vw]">
