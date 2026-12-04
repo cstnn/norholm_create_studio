@@ -37,13 +37,6 @@ const CATEGORY_TABS: Array<{ id: SystemCategoryId; label: string }> = [
   { id: 'terrains', label: 'Terrains & Relief' },
 ];
 
-const ACCENT_CLASSES: Record<'slate' | 'cyan' | 'emerald' | 'amber', string> = {
-  slate: 'text-slate-400',
-  cyan: 'text-cyan-400',
-  emerald: 'text-emerald-400',
-  amber: 'text-amber-400',
-};
-
 export const LandingPage: React.FC<LandingPageProps> = ({
   onSelectSystem,
   onResumeProject,
@@ -114,61 +107,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   }, [activeCategory]);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-950">
-      {/* Top Nav */}
-      <header className="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img
-              src={`${import.meta.env.BASE_URL}assets/aistudio/NORHOLM_N_Icon_Transparent_2061b1b1.png`}
-              alt="NORHOLM"
-              className="w-8 h-8 object-contain filter drop-shadow"
-            />
-            <div>
-              <span className="text-sm font-black tracking-widest text-white">NORHOLM</span>
-              <span className="text-[10px] text-cyan-400 block font-mono -mt-0.5">MODULAR SYSTEMS</span>
-            </div>
+    <div className="panel-catalogue min-h-screen bg-[#101b2a] text-slate-100 flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-950">
+      <section className="max-w-7xl mx-auto w-full px-5 sm:px-8 pt-9 pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <div className="text-[11px] font-semibold tracking-[.18em] uppercase text-cyan-300 mb-2">Wall Panels · System Library</div>
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">Choose a panel system</h1>
+            <p className="mt-2 text-sm text-slate-400 max-w-xl">Explore {ALL_TILE_SYSTEMS.length} modular patterns. Select one to configure its geometry, preview the surface, and export a 3MF.</p>
           </div>
-
-          <div className="flex items-center gap-3 text-xs font-mono">
-            <div className="hidden md:flex items-center gap-2 text-slate-400">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              <span>3D STUDIO V2.4 ONLINE</span>
-            </div>
-            <button
-              onClick={handleExportAllCatalogueZip}
-              disabled={Boolean(zipProgress)}
-              className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-emerald-300 hover:text-white font-semibold rounded-lg border border-emerald-500/40 transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-60"
-              title={`Export all ${ALL_TILE_SYSTEMS.length} tile systems (3MF + Assembly STL + Config JSON) in one .ZIP archive`}
-            >
-              <Archive className="w-3.5 h-3.5 text-emerald-400" />
-              <span>
-                {zipProgress
-                  ? `Packing ${zipProgress.current}/${zipProgress.total}...`
-                  : `Export All ${ALL_TILE_SYSTEMS.length} (.ZIP)`}
-              </span>
-            </button>
-            <button
-              onClick={() => onSelectSystem('elevation')}
-              className="px-4 py-2 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold rounded-lg transition-colors flex items-center gap-2 cursor-pointer shadow-lg shadow-cyan-500/10"
-            >
-              <span>Open Studio</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Hero Section */}
-      <section className="px-5 sm:px-6 py-6 max-w-7xl mx-auto w-full border-b border-slate-800/60">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight text-white uppercase leading-tight">
-            WALL TILES<br className="hidden md:inline" /> creation tools
-          </h1>
-          <p className="text-slate-400 text-xs sm:text-sm max-w-md font-normal leading-relaxed md:text-right">
-            Generate custom client-side CAD wall panels with interlocking socket mathematics.
-            Export watertight multi-color 3MF &amp; binary STL files directly for Bambu Studio, OrcaSlicer, and PrusaSlicer.
-          </p>
+          <button type="button" onClick={handleExportAllCatalogueZip} disabled={Boolean(zipProgress)}
+            className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg border border-slate-700 transition-colors flex items-center gap-2 text-xs font-semibold disabled:opacity-60"
+            title={`Export all ${ALL_TILE_SYSTEMS.length} systems as 3MF, STL and configuration JSON`}>
+            <Archive className="w-4 h-4" />{zipProgress ? `Packing ${zipProgress.current}/${zipProgress.total}…` : 'Download full catalogue'}
+          </button>
         </div>
       </section>
 
@@ -290,55 +241,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-px bg-slate-800/80 border border-slate-800/80 rounded-2xl overflow-hidden shadow-2xl">
-          {filteredSystems.map((sys, idx) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3" aria-label="Panel systems">
+          {filteredSystems.map((sys) => {
             const { meta } = sys;
             const Icon = meta.IconComponent;
-            const isOddLastCard =
-              filteredSystems.length % 2 === 1 && idx === filteredSystems.length - 1;
             return (
-              <div
+              <button
                 key={sys.id}
+                type="button"
                 onClick={() => onSelectSystem(sys.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelectSystem(sys.id);
-                  }
-                }}
-                className={`bg-slate-950 p-4 sm:p-5 flex flex-col justify-between hover:bg-slate-900/90 ${meta.hoverBorderClass} transition-all group relative cursor-pointer ${
-                  isOddLastCard ? 'md:col-span-2' : ''
-                }`}
-                role="button"
-                tabIndex={0}
+                className="group text-left flex items-center gap-4 min-h-28 p-4 bg-[#172536] hover:bg-[#20364a] border border-[#34495b] hover:border-cyan-400/70 rounded-xl transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
                 title={meta.tooltip}
+                aria-label={`Open ${meta.fullTitle}`}
               >
-                <div>
-                  <div className="flex items-center justify-between pb-1">
-                    <span
-                      className={`text-[11px] font-mono font-semibold tracking-wider uppercase ${
-                        ACCENT_CLASSES[meta.categoryAccent]
-                      }`}
-                    >
-                      {meta.categoryTag}
-                    </span>
-                    <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-1 transition-all" />
-                  </div>
-
-                  <div className="py-2 flex items-center justify-center">
-                    <Icon />
-                  </div>
-
-                  <div className="space-y-1">
-                    <h3 className="text-base sm:text-lg font-bold text-white tracking-wide group-hover:text-cyan-300 transition-colors">
-                      {meta.fullTitle}
-                    </h3>
-                    <p className="text-slate-400 text-xs leading-relaxed">
-                      {meta.cardDescription}
-                    </p>
-                  </div>
-                </div>
-              </div>
+                <span className="w-16 h-16 shrink-0 rounded-lg bg-[#0f1b2a] border border-[#2d4d60] grid place-items-center overflow-hidden text-cyan-300" aria-hidden="true">
+                  <Icon className="w-12 h-12 fill-none stroke-current" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[10px] uppercase tracking-wider font-semibold text-cyan-300/80 mb-1">{meta.categoryTag}</span>
+                  <span className="block text-base font-semibold text-white leading-tight">{meta.fullTitle}</span>
+                  <span className="block text-xs text-slate-400 mt-1 leading-snug line-clamp-2">{meta.cardDescription}</span>
+                </span>
+                <ArrowRight className="w-4 h-4 shrink-0 text-slate-500 group-hover:text-cyan-300 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+              </button>
             );
           })}
         </div>

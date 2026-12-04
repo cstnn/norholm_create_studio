@@ -135,7 +135,7 @@ function buildSyncedGridCells(
 }
 
 export default function App() {
-  const [activeView, setActiveView] = useState<'landing' | 'studio'>('studio');
+  const [activeView, setActiveView] = useState<'landing' | 'studio'>('landing');
 
   const initialDefaults = useMemo(() => getSystemDefaults('elevation'), []);
   const {
