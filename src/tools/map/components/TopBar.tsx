@@ -343,7 +343,7 @@ export function TopBar({
               ))}
             </div>
 
-            <label className="studio-nudge-step"><span className="sr-only">Nudge distance</span><select aria-label="Nudge distance" value={nudgeStepMeters} onChange={(event) => onChangeNudgeStep(Number(event.target.value))}>{NUDGE_STEPS_METERS.map(step => <option key={step} value={step}>{step} m</option>)}</select></label>
+            <label className="studio-nudge-step"><span className="sr-only">Nudge distance</span><select aria-label="Nudge distance" value={nudgeStepMeters} onChange={(event) => onChangeNudgeStep(Number(event.target.value) as (typeof NUDGE_STEPS_METERS)[number])}>{NUDGE_STEPS_METERS.map(step => <option key={step} value={step}>{step} m</option>)}</select></label>
           </div>
         </div>
       </div>
