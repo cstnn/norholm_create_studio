@@ -76,3 +76,27 @@
 /* Configuration belongs beside the active tool name. */
 .studio-toolbar>.studio-config-toggle{margin-left:12px;margin-right:auto;flex:none}
 @media(max-width:900px){.studio-toolbar>.studio-config-toggle{margin-left:0;padding:9px;min-width:38px;justify-content:center}.studio-toolbar{gap:7px}.studio-tool-title{gap:6px}}
+
+/* Reserve layout space for configuration instead of covering each tool's workspace. */
+.tool-panels:not(:has(.panel-catalogue))>div>.cursor-crosshair{width:calc(100% - 350px)!important;margin-left:350px;height:100%!important}
+.tool-panels.sidebar-closed>div>.cursor-crosshair{width:100%!important;margin-left:0}
+.tool-panels:not(:has(.panel-catalogue))>div>header{left:350px;right:0}
+.tool-panels.sidebar-closed>div>header{left:0}
+.tool-panels:not(:has(.panel-catalogue))>div>header>div:first-child{padding-left:16px!important;padding-right:16px!important}
+.tool-panels:not(:has(.panel-catalogue)) aside{top:0!important}
+.tool-panels:not(:has(.panel-catalogue)) .fixed.top-18{display:none!important}
+@media(max-width:900px){
+  .tool-map>div>div.relative.flex.flex-1{flex-direction:row-reverse}
+  .tool-map aside{width:min(350px, 42vw)!important;max-width:min(350px, 42vw)!important;max-height:none}
+  .tool-map main{min-height:0}
+  .tool-map>.studio-sidebar-header{width:min(350px, 42vw)}
+  .tool-relief main>div:nth-child(1),.tool-relief main>div:nth-child(3){width:min(350px, 42vw)!important}
+  .tool-relief main>div:nth-child(2){margin-left:min(350px, 42vw)}
+  .sidebar-closed.tool-relief main>div:nth-child(2){margin-left:0}
+  .tool-relief>.studio-sidebar-header,.tool-relief>.studio-sidebar-tabs{width:min(350px, 42vw)}
+  .tool-panels:not(:has(.panel-catalogue))>div>.cursor-crosshair{width:calc(100% - min(350px, 42vw))!important;margin-left:min(350px, 42vw)}
+  .tool-panels:not(:has(.panel-catalogue))>div>header{left:min(350px, 42vw)}
+  .tool-panels:not(:has(.panel-catalogue)) aside,.tool-panels:not(:has(.panel-catalogue))>.studio-sidebar-header{width:min(350px, 42vw)!important}
+  .tool-panels.sidebar-closed>div>.cursor-crosshair{width:100%!important;margin-left:0}
+  .tool-panels.sidebar-closed>div>header{left:0}
+}

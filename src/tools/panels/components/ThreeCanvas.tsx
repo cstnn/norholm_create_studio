@@ -204,6 +204,8 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
     };
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
     window.addEventListener('resize', handleResize);
 
     let isRunning = true;
@@ -218,6 +220,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
     return () => {
       isRunning = false;
       if (requestRef.current) cancelAnimationFrame(requestRef.current);
+      resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
       controls.dispose();
       renderer.dispose();
