@@ -65,3 +65,6 @@
 @media(max-width:900px){.tool-map>div>div.relative.flex.flex-1{flex-direction:column}.tool-map aside{max-width:100%!important;width:100%!important;max-height:45%;border-top:1px solid var(--line)!important}.tool-map main{min-height:55%}.tool-panels aside{max-width:min(350px,86vw)}.tool-panels .cursor-crosshair>div[class*="absolute"]{max-width:calc(100vw - 20px)}}
 
 .tool-panels canvas{background:#cbd3ce!important}.tool-panels .cursor-crosshair .fixed.bottom-4{background:var(--surface)!important;color:var(--muted)!important;border-color:var(--line)!important;backdrop-filter:none!important}.tool-relief main>div:nth-child(2) .absolute.bottom-4 button[class*="bg-[#"]{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+/* Keep relief view controls beside, rather than beneath, the shared configuration header. */
+.tool-relief>div>header{padding-left:370px!important}
+@media(max-width:900px){.tool-relief>div>header{padding-left:12px!important}.tool-relief>div>header nav{display:none!important}}
