@@ -14,7 +14,7 @@ export const DISCFIELD_SIBLING_PATTERNS: DiscFieldSiblingPattern[] = [
   'cadence',
 ];
 
-export const DISCFIELD_DEFAULT_COLOR = '#e2e8f0';
+export const DISCFIELD_DEFAULT_COLOR = '#bfc4bd';
 export const DISCFIELD_DEFAULT_BASE_COLOR = '#cbd5e1';
 
 function buildDiscFieldPresetCell(

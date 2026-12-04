@@ -15,7 +15,7 @@ export const WAVE_SIBLING_PATTERNS: WaveSiblingPattern[] = [
 ];
 
 export const WAVE_DEFAULT_BASE_COLOR = '#cbd5e1';
-export const WAVE_DEFAULT_COLOR = '#e2e8f0';
+export const WAVE_DEFAULT_COLOR = '#bfc4bd';
 
 function buildWavePresetCell(
   col: number,

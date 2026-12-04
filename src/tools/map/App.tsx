@@ -75,9 +75,19 @@ function loadPersistedSettings(): {
     }
     const parsed = JSON.parse(raw) as unknown;
     const normalized = normalizeConfigPayload(parsed, { resetExplodeOnLoad: true });
+    const priorDefaults = (parsed as { defaultColorVersion?: number }).defaultColorVersion !== 2;
+    const layers = priorDefaults
+      ? {
+          ...normalized.layers,
+          baseColor: normalized.layers.baseColor.toLowerCase() === '#f4f4f0'
+            ? DEFAULT_LAYERS.baseColor : normalized.layers.baseColor,
+          buildingColor: normalized.layers.buildingColor.toLowerCase() === '#f4f4f0'
+            ? DEFAULT_LAYERS.buildingColor : normalized.layers.buildingColor,
+        }
+      : normalized.layers;
     return {
       dimensions: normalized.dimensions,
-      layers: normalized.layers,
+      layers,
       frame: normalized.frame,
       includeFrameSeparatePlate3mf: normalized.includeFrameSeparatePlate3mf,
       print3mfOptions: normalized.print3mfOptions,
@@ -167,6 +177,7 @@ export default function App() {
       window.localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
+          defaultColorVersion: 2,
           dimensions,
           layers,
           frame,

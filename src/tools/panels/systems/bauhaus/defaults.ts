@@ -18,7 +18,7 @@ export const BAUHAUS_SHAPES: BauhausShapeType[] = [
 
 // Clean architectural light gray defaults (supports two-tone AMS)
 export const BAUHAUS_DEFAULT_BASE_COLOR = '#cbd5e1';
-export const BAUHAUS_DEFAULT_SHAPE_COLOR = '#e2e8f0';
+export const BAUHAUS_DEFAULT_SHAPE_COLOR = '#bfc4bd';
 
 // Curated 4x4 composition inspired by modernist architectural relief tiles:
 // Combines Quarter-Circles, Rectangles, Parallel Bars, Triangles, Semicircles, and Circles.
