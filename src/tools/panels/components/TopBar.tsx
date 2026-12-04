@@ -219,6 +219,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           </button>
 
           <button
+            data-studio-native-action
             onClick={onExportConfig}
             className="p-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-900/80 hover:bg-slate-800 border border-slate-800 rounded-lg transition-colors cursor-pointer"
             title={`Export configuration (${sysId}) as JSON`}
@@ -228,6 +229,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
           <label
             className="p-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-900/80 hover:bg-slate-800 border border-slate-800 rounded-lg transition-colors cursor-pointer"
+            data-studio-native-action
             title="Import configuration JSON file"
           >
             <Upload className="w-3.5 h-3.5 text-cyan-400" />
@@ -254,6 +256,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           </button>
 
           <button
+            data-studio-native-action
             onClick={onExport3MF}
             disabled={exportDisabled}
             className="px-3 py-1.5 text-xs font-semibold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-lg transition-colors flex items-center gap-1.5 shadow-lg shadow-cyan-500/20 whitespace-nowrap cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"

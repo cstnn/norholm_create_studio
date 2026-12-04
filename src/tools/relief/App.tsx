@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { STUDIO_COMMAND_EVENT, type StudioCommand } from '../../studioCommands';
 import { Download } from 'lucide-react';
 import { LeftSidebar } from './components/LeftSidebar';
 import { RightSidebar } from './components/RightSidebar';
@@ -860,6 +861,54 @@ export default function App() {
     }
   }, [artworkTitle, frameGeometry, effectiveSettings, isPictureOnlyCutMode]);
 
+  const handleExportConfig = useCallback(() => {
+    const data = { app: 'norholm-chromalayer', version: 1, artworkTitle, settings, cropSettings, bands };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'chromalayer-config.json';
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }, [artworkTitle, settings, cropSettings, bands]);
+
+  const handleImportConfig = useCallback(async (file: File) => {
+    try {
+      const data: unknown = JSON.parse(await file.text());
+      if (!data || typeof data !== 'object' || !('app' in data) || data.app !== 'norholm-chromalayer' || !('version' in data) || data.version !== 1) {
+        throw new Error('Choose a ChromaLayer configuration JSON file.');
+      }
+      const imported = data as { artworkTitle?: unknown; settings?: Partial<PrintSettings>; cropSettings?: Partial<ImageCropSettings>; bands?: ColorBand[] };
+      if (!imported.settings || !Array.isArray(imported.bands) || imported.bands.length < 2 || imported.bands.length > 8) {
+        throw new Error('Configuration is missing valid settings or color bands.');
+      }
+      if (imported.bands.some(b => typeof b.name !== 'string' || !/^#[0-9a-f]{6}$/i.test(b.hex) || !Number.isInteger(b.layers) || b.layers < 1)) {
+        throw new Error('Configuration contains an invalid color band.');
+      }
+      setSettings(previous => ({ ...previous, ...imported.settings, colorCount: imported.bands!.length,
+        trace: { ...previous.trace, ...imported.settings?.trace },
+        restFoot: { ...previous.restFoot, ...imported.settings?.restFoot },
+        bedSplit: { ...previous.bedSplit, ...imported.settings?.bedSplit },
+      }));
+      if (imported.cropSettings) setCropSettings(previous => ({ ...previous, ...imported.cropSettings }));
+      setBands(imported.bands);
+      if (typeof imported.artworkTitle === 'string') setArtworkTitle(imported.artworkTitle);
+      setUploadError(null);
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Could not import configuration.');
+    }
+  }, []);
+
+  useEffect(() => {
+    const onCommand = (event: Event) => {
+      const command = (event as CustomEvent<StudioCommand>).detail;
+      if (command.action === 'export3mf') handleExport3MF();
+      if (command.action === 'exportConfig') handleExportConfig();
+      if (command.action === 'importConfig') void handleImportConfig(command.file);
+    };
+    window.addEventListener(STUDIO_COMMAND_EVENT, onCommand);
+    return () => window.removeEventListener(STUDIO_COMMAND_EVENT, onCommand);
+  }, [handleExport3MF, handleExportConfig, handleImportConfig]);
+
   return (
     <div className="h-screen w-screen flex flex-col bg-[#0B0D11] text-[#E6E8EE] overflow-hidden">
       <header className="h-14 shrink-0 flex items-center justify-between gap-8 px-5 border-b border-white/10 bg-[#13161C]">
@@ -904,6 +953,7 @@ export default function App() {
             type="button"
             disabled={isExporting || bandGeometries.length === 0}
             onClick={handleExport3MF}
+            data-studio-native-action
             className="flex items-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 px-3.5 py-2 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5" />

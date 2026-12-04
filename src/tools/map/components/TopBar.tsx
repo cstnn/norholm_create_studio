@@ -175,6 +175,7 @@ export function TopBar({
 
           <button
             type="button"
+            data-studio-native-action
             onClick={() => configFileInputRef.current?.click()}
             title="Import a saved CartoForm configuration JSON (migrates deprecated options & fills defaults)"
             className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#4b5362] bg-[#383e49] px-3 text-xs font-medium text-zinc-100 hover:bg-[#434a57] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -185,6 +186,7 @@ export function TopBar({
 
           <button
             type="button"
+            data-studio-native-action
             onClick={onExportConfig}
             title="Export current location, map, frame, and slicer configuration as JSON"
             className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#4b5362] bg-[#383e49] px-3 text-xs font-medium text-zinc-100 hover:bg-[#434a57] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -195,6 +197,7 @@ export function TopBar({
 
           <button
             type="button"
+            data-studio-native-action
             onClick={onQuickExport3mf}
             disabled={isExporting}
             className="inline-flex h-8 items-center gap-1.5 rounded-md bg-blue-600 px-3.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
@@ -205,6 +208,7 @@ export function TopBar({
 
           <button
             type="button"
+            data-studio-native-action
             onClick={onToggleSidebar}
             aria-expanded={!sidebarCollapsed}
             title={sidebarCollapsed ? 'Show right sidebar (H)' : 'Hide right sidebar (H)'}

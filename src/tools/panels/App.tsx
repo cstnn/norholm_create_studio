@@ -5,6 +5,7 @@
  * and ZIP packaging to the geometry Web Worker (`geometryWorkerClient`).
  */
 
+import { STUDIO_COMMAND_EVENT, type StudioCommand } from '../../studioCommands';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CameraPreset,
@@ -134,7 +135,7 @@ function buildSyncedGridCells(
 }
 
 export default function App() {
-  const [activeView, setActiveView] = useState<'landing' | 'studio'>('landing');
+  const [activeView, setActiveView] = useState<'landing' | 'studio'>('studio');
 
   const initialDefaults = useMemo(() => getSystemDefaults('elevation'), []);
   const {
@@ -785,6 +786,17 @@ export default function App() {
   };
 
   const isExportBlocked = Boolean(repairReport && !repairReport.exportAllowed);
+
+  useEffect(() => {
+    const onCommand = (event: Event) => {
+      const command = (event as CustomEvent<StudioCommand>).detail;
+      if (command.action === 'export3mf') handleExport3MF();
+      if (command.action === 'exportConfig') handleExportConfig();
+      if (command.action === 'importConfig') handleImportConfigFile(command.file);
+    };
+    window.addEventListener(STUDIO_COMMAND_EVENT, onCommand);
+    return () => window.removeEventListener(STUDIO_COMMAND_EVENT, onCommand);
+  });
 
   if (activeView === 'landing') {
     return (
