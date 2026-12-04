@@ -57,12 +57,23 @@ const IDLE_STATUS: ProcessingStatus = {
   cancelled: false,
 };
 
+type SavedSession = { artworkTitle: string; sourcePreviewUrl: string | null; imageOmitted?: boolean; settings: PrintSettings; cropSettings: ImageCropSettings; bands: ColorBand[] };
+function readSavedSession(): SavedSession | null {
+  try {
+    const raw = sessionStorage.getItem('norholm:chromalayer:session');
+    if (!raw) return null;
+    const data = JSON.parse(raw) as SavedSession;
+    return data && Array.isArray(data.bands) && data.bands.length >= 2 && data.settings?.pictureWidthMm ? data : null;
+  } catch { return null; }
+}
+
 export default function App() {
-  const [artworkTitle, setArtworkTitle] = useState(INITIAL_ARTWORK.title);
+  const saved = useRef(readSavedSession()).current;
+  const [artworkTitle, setArtworkTitle] = useState(saved?.artworkTitle ?? INITIAL_ARTWORK.title);
   const [sourcePreviewUrl, setSourcePreviewUrl] = useState<string | null>(() =>
-    svgToDataUrl(INITIAL_ARTWORK.svg)
+    saved ? saved.sourcePreviewUrl : svgToDataUrl(INITIAL_ARTWORK.svg)
   );
-  const [isSvgSource, setIsSvgSource] = useState(true);
+  const [isSvgSource, setIsSvgSource] = useState(() => saved ? Boolean(saved.sourcePreviewUrl?.startsWith('data:image/svg+xml')) : true);
   const [stackRationale, setStackRationale] = useState(
     INITIAL_ARTWORK.rationale
   );
@@ -71,7 +82,7 @@ export default function App() {
   );
 
   const [bands, setBands] = useState<ColorBand[]>(() =>
-    INITIAL_ARTWORK.colors.map((c, idx) => ({
+    saved?.bands ?? INITIAL_ARTWORK.colors.map((c, idx) => ({
       id: `init-${idx}`,
       name: c.name,
       hex: c.hex,
@@ -100,10 +111,11 @@ export default function App() {
     trace: DEFAULT_TRACE_SETTINGS,
     bedSplit: DEFAULT_BED_SPLIT_SETTINGS,
     materialProfileId: 'bambu-pla-basic',
+    ...saved?.settings,
   });
 
   const [cropSettings, setCropSettings] = useState<ImageCropSettings>(
-    DEFAULT_CROP_SETTINGS
+    saved?.cropSettings ?? DEFAULT_CROP_SETTINGS
   );
 
   const [viewMode, setViewMode] = useState<ViewMode>('3d');
@@ -166,6 +178,13 @@ export default function App() {
   useEffect(() => {
     window.dispatchEvent(new CustomEvent(STUDIO_EXPORT_STATE_EVENT, { detail: { tool: 'relief', ready: canExport } }));
   }, [canExport]);
+
+  useEffect(() => {
+    try {
+      const imageOmitted = Boolean(sourcePreviewUrl && sourcePreviewUrl.length > 2_000_000);
+      sessionStorage.setItem('norholm:chromalayer:session', JSON.stringify({ artworkTitle, sourcePreviewUrl: imageOmitted ? null : sourcePreviewUrl, imageOmitted, settings, cropSettings, bands } satisfies SavedSession));
+    } catch { /* Browser storage is optional for large artwork. */ }
+  }, [artworkTitle, sourcePreviewUrl, settings, cropSettings, bands]);
 
   const activeImageRef = useRef<HTMLImageElement | null>(null);
   const workerRef = useRef<ReliefWorkerClient | null>(null);
