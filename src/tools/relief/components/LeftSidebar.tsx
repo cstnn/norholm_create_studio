@@ -593,7 +593,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
         )}
 
         {/* Line Tracing & Smoothness Controls */}
-        <section className="space-y-2.5">
+        <details className="studio-advanced-image"><summary>Advanced image processing</summary><section className="space-y-2.5 mt-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <SlidersHorizontal className="w-3.5 h-3.5 text-blue-400" />
@@ -781,7 +781,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
               </button>
             </div>
           </div>
-        </section>
+        </section></details>
 
         <div className="h-px bg-white/10" />
 

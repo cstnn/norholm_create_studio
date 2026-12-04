@@ -287,3 +287,15 @@
 .tool-panels .cursor-crosshair button[class*="bg-cyan-"]:hover,.tool-panels .cursor-crosshair button[class*="bg-amber-"]:hover{background:#dcebe5!important}
 .tool-relief .studio-explode{max-width:230px}
 @media(max-width:760px){.tool-relief .studio-explode{display:none}}
+
+/* Keep the guide above the shell header, with its own scrolling body. */
+.studio-swap-guide{z-index:1000!important}
+.tool-host.tool-map header button.studio-generate{background:var(--accent)!important;color:#fff!important;border:1px solid var(--accent)!important}
+.tool-host.tool-map header button.studio-generate:hover{background:var(--accent-hover)!important}
+.tool-host.tool-map header button.studio-generate *{color:#fff!important}
+.studio-advanced-image{border:1px solid var(--line);border-radius:8px;padding:12px;background:#fff}
+.studio-advanced-image>summary{cursor:pointer;color:var(--ink);font:600 14px/20px Inter,system-ui,sans-serif}
+.studio-advanced-image>section{padding-top:8px}
+.panel-catalogue [role=tab][aria-selected=true],.panel-catalogue [role=tab][aria-selected=true] *{background:var(--accent-soft)!important;color:var(--accent)!important}
+.panel-catalogue [aria-label="Panel systems"]>button>span:nth-child(2)>span:nth-child(2){font-size:15px;line-height:21px;font-weight:650}
+.tool-panels aside button[class*="bg-amber-"],.tool-panels aside button[class*="bg-cyan-"]{background:var(--accent-soft)!important;color:var(--accent)!important}
