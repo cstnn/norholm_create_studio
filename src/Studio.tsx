@@ -28,7 +28,7 @@ function Landing() {
     </div>
     <div className="landing-grid" id="tools" aria-label="Creation tools">
       {tools.map(({id,label,detail,description,Icon}) => <a className={`tool-card card-${id}`} href={`#${id}`} key={id}>
-        <div className="card-art" aria-hidden="true"><div className="art-grid"/><div className="art-object"><span/><span/><span/><span/><span/></div></div>
+        <div className="card-art" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}brand/tool-${id}.svg`} alt=""/></div>
         <div className="card-top"><span>{label}</span><Icon size={20}/></div>
         <div className="card-bottom"><span className="card-category">{detail}</span><p>{description}</p><span className="card-open">Open tool <ArrowUpRight size={17}/></span></div>
       </a>)}
