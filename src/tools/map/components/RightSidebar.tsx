@@ -412,6 +412,7 @@ export function RightSidebar({
                 )}
               </div>
 
+              <p className="text-[11px] text-zinc-400">Overall size including frame: {stats ? `${stats.outerWidthMm} × ${stats.outerHeightMm} mm` : 'updates with preview'}</p>
               <div className="grid grid-cols-3 gap-1.5">
                 {FRAME_SIZE_PRESETS.map((preset) => {
                   const active = dimensions.presetId === preset.id;
@@ -670,7 +671,7 @@ export function RightSidebar({
 
                   <div className="space-y-1">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-medium text-zinc-300">Base</span>
+                      <span className="font-medium text-zinc-300">Base thickness</span>
                       <span className="font-mono tabular-nums text-zinc-100">
                         {dimensions.baseLayers}L ({(dimensions.baseLayers * dimensions.layerHeightMm).toFixed(1)})
                       </span>

@@ -393,7 +393,7 @@ export const SwapGuideModal: React.FC<SwapGuideModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-blue-600 hover:bg-blue-500 px-4 py-2 text-xs font-medium text-zinc-900 transition-colors cursor-pointer"
+            className="rounded-lg bg-[#2f6f4e] hover:bg-[#25583d] px-4 py-2 text-xs font-medium text-white transition-colors cursor-pointer"
           >
             Done
           </button>

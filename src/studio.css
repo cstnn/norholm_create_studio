@@ -229,3 +229,9 @@
 }
 @media(max-width:760px){.studio-preview-actions{top:8px;right:8px}.studio-view-menu{top:8px;right:8px}}
 .tool-relief aside .text-sky-300\/90,.tool-relief aside .text-cyan-300{color:#33413c!important}
+
+@media(max-width:760px){
+ .tool-relief .studio-preview-actions{top:48px;left:8px;right:auto}
+ .studio-map-position{width:100%;overflow-x:auto;justify-content:flex-start;padding-bottom:3px}
+ .studio-map-position>div{flex:none}
+}
