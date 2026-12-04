@@ -105,3 +105,33 @@
   .tool-panels.sidebar-closed>div>header{left:0}
   .tool-panels.sidebar-closed .fixed.bottom-4.left-6,.tool-panels.sidebar-closed .fixed.bottom-14.left-6{left:12px!important}
 }
+
+/* Landing: one large statement, with the three tools in a single adjacent list. */
+.studio-landing{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(420px,.92fr);column-gap:clamp(32px,5vw,88px);align-content:start;padding:clamp(28px,4vw,56px) clamp(24px,5vw,80px) 24px}
+.landing-intro{max-width:none;padding-top:clamp(10px,4vh,42px)}
+.landing-intro h1{font-size:clamp(76px,8.4vw,150px);line-height:.93;margin:clamp(28px,5vh,50px) 0 30px}
+.landing-intro p{max-width:430px;font-size:16px}
+.landing-grid{display:grid;grid-template-columns:1fr;gap:12px;max-width:none}
+.tool-card{min-height:0;height:clamp(166px,24vh,196px);padding:19px 22px;border-radius:12px}
+.card-art{inset:10px 10px 10px auto;width:32%;border-radius:8px;overflow:hidden}
+.card-art .art-object{scale:.68}
+.card-top,.card-bottom{max-width:64%}
+.card-top{font-size:14px}
+.card-bottom .card-category{margin-bottom:5px}
+.card-bottom p{min-height:0;max-width:none;font-size:13px;line-height:1.35}
+.card-open{margin-top:12px}
+.landing-footer{grid-column:1/-1;max-width:none;margin-top:22px}
+@media(max-width:1050px){
+  .studio-landing{grid-template-columns:minmax(0,1fr) minmax(360px,1fr);column-gap:28px}
+  .landing-intro h1{font-size:clamp(68px,8vw,108px)}
+  .card-art{width:26%}.card-top,.card-bottom{max-width:72%}
+}
+@media(max-width:760px){
+  .studio-landing{display:block;padding:28px 20px}
+  .landing-intro{padding-top:0}
+  .landing-intro h1{font-size:clamp(62px,13vw,96px);margin:24px 0 16px}
+  .landing-intro p{font-size:15px}
+  .landing-start{margin:8px 0 24px}
+  .tool-card{height:170px}
+  .landing-footer{margin-top:22px}
+}
