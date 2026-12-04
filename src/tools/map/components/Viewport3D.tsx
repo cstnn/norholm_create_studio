@@ -113,7 +113,7 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
     assembly.root.updateMatrixWorld(true);
     fitPerspectiveBounds(camera, controls, new THREE.Box3().setFromObject(assembly.root),
       { width: element.clientWidth, height: element.clientHeight },
-      { padding: .12, bottomReservePx: 42, minDistance: 170 });
+      { padding: .10, bottomReservePx: 42, minDistance: 80 });
     requestRenderRef.current();
   };
   const assemblyRef = useRef<MapSceneAssembly | null>(null);
@@ -676,5 +676,5 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
     );
   }
 
-  return <div className="relative w-full h-full"><div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" /><div className="studio-preview-actions"><button type="button" onClick={() => { manualCameraRef.current = false; fitMap(); }}>Fit model</button><label>View <select aria-label="CAD background" value={stageBackground} onChange={event => setStageBackground(event.target.value as typeof stageBackground)}><option value="graphite">Graphite</option><option value="light">Light studio</option><option value="forest">Forest</option></select></label></div></div>;
+  return <div className="relative w-full h-full"><div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" /><div className="studio-preview-toolbar"><button type="button" onClick={() => { manualCameraRef.current = false; fitMap(); }}>Fit model</button><label>Background <select aria-label="CAD background" value={stageBackground} onChange={event => setStageBackground(event.target.value as typeof stageBackground)}><option value="graphite">Graphite</option><option value="light">Light studio</option><option value="forest">Forest</option></select></label></div></div>;
 });

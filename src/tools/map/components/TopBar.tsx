@@ -253,7 +253,7 @@ export function TopBar({
           <button
             type="submit"
             disabled={isLoading || !searchInput.trim()}
-            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-zinc-100 px-3.5 text-xs font-semibold text-zinc-900 hover:bg-white disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            className="studio-generate inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-zinc-100 px-3.5 text-xs font-semibold text-zinc-900 hover:bg-white disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
           >
             {isLoading ? (
               <>
@@ -289,7 +289,7 @@ export function TopBar({
               className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[#4b5362] bg-[#3b414d] px-2.5 text-xs font-medium text-zinc-100 hover:bg-[#464d5b] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
             >
               <RefreshCw className="h-3 w-3" aria-hidden="true" />
-              <span className="hidden sm:inline">Live OSM</span>
+              <span className="hidden sm:inline">Load live map data</span>
             </button>
           )}
         </form>
@@ -314,7 +314,7 @@ export function TopBar({
             </div>
           )}
 
-          <div className="flex items-center gap-1.5">
+          <div className="studio-nudge-controls flex items-center gap-1.5">
             <span className="text-[11px] font-medium text-zinc-300 whitespace-nowrap">
               Nudge Frame
             </span>
@@ -343,22 +343,7 @@ export function TopBar({
               ))}
             </div>
 
-            <div className="flex items-center gap-0.5 rounded-md bg-[#252931] p-0.5 border border-[#454c59]">
-              {NUDGE_STEPS_METERS.map((step) => (
-                <button
-                  key={step}
-                  type="button"
-                  onClick={() => onChangeNudgeStep(step)}
-                  className={`rounded px-1.5 py-0.5 text-[10px] font-mono tabular-nums transition-colors cursor-pointer whitespace-nowrap ${
-                    nudgeStepMeters === step
-                      ? 'bg-[#434a58] text-white font-semibold shadow-xs'
-                      : 'text-zinc-400 hover:text-zinc-100'
-                  }`}
-                >
-                  {step}m
-                </button>
-              ))}
-            </div>
+            <label className="studio-nudge-step"><span className="sr-only">Nudge distance</span><select aria-label="Nudge distance" value={nudgeStepMeters} onChange={(event) => onChangeNudgeStep(Number(event.target.value))}>{NUDGE_STEPS_METERS.map(step => <option key={step} value={step}>{step} m</option>)}</select></label>
           </div>
         </div>
       </div>

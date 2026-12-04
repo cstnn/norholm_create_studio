@@ -148,7 +148,7 @@ export const SwapGuideModal: React.FC<SwapGuideModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-xl bg-[#13161C] border border-white/15 shadow-2xl overflow-hidden"
+        className="studio-swap-panel w-full max-w-xl rounded-xl bg-[#13161C] border border-white/15 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
@@ -172,7 +172,7 @@ export const SwapGuideModal: React.FC<SwapGuideModalProps> = ({
           </button>
         </div>
 
-        <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
+        <div className="studio-swap-body p-5 space-y-4 overflow-y-auto">
           <p className="text-xs leading-relaxed text-zinc-700">
             The exported <span className="font-mono text-zinc-900">.3mf</span>{' '}
             assigns exact filament colors to every object across{' '}

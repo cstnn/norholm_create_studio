@@ -77,7 +77,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
       const width = boundsRef.current.width, depth = boundsRef.current.depth;
       bounds.set(new THREE.Vector3(-width/2, -2, -depth/2), new THREE.Vector3(width/2, 20, depth/2));
     }
-    fitPerspectiveBounds(camera, controls, bounds, { width: container.clientWidth, height: container.clientHeight }, { padding: .12, bottomReservePx: 90, minDistance: 170 });
+    fitPerspectiveBounds(camera, controls, bounds, { width: container.clientWidth, height: container.clientHeight }, { padding: .10, bottomReservePx: 90, minDistance: 80 });
   };
 
   // Tracked scene objects for lifecycle, raycasting, and smooth exploded lift

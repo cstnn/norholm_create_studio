@@ -650,7 +650,7 @@ export function RightSidebar({
                 <div className="grid grid-cols-3 gap-2.5 pt-0.5">
                   <div className="space-y-1">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-medium text-zinc-300">Height</span>
+                      <span className="font-medium text-zinc-300">Building height scale</span>
                       <span className="font-mono tabular-nums text-zinc-100">
                         {dimensions.heightScale.toFixed(1)}×
                       </span>
@@ -673,7 +673,7 @@ export function RightSidebar({
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="font-medium text-zinc-300">Base thickness</span>
                       <span className="font-mono tabular-nums text-zinc-100">
-                        {dimensions.baseLayers}L ({(dimensions.baseLayers * dimensions.layerHeightMm).toFixed(1)})
+                        {(dimensions.baseLayers * dimensions.layerHeightMm).toFixed(1)} mm · {dimensions.baseLayers} layers
                       </span>
                     </div>
                     <input

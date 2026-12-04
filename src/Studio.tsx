@@ -24,13 +24,13 @@ function Landing() {
       <div className="landing-eyebrow"><span className="eyebrow-line"/> NORHOLM DIGITAL WORKSHOP</div>
       <h1>Make ideas<br/><em>tangible.</em></h1>
       <p>Three focused creation tools. One place to design, preview and prepare your next print, entirely in your browser.</p>
-      <a className="landing-start" href="#map">Explore the tools <ArrowUpRight size={18}/></a>
+      <a className="landing-start" href="#tools" onClick={(event) => { event.preventDefault(); document.getElementById("tools")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Explore the tools <ArrowUpRight size={18}/></a>
     </div>
     <div className="landing-grid" id="tools" aria-label="Creation tools">
       {tools.map(({id,label,detail,description,Icon}) => <a className={`tool-card card-${id}`} href={`#${id}`} key={id}>
         <div className="card-art" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}brand/tool-${id}.svg`} alt=""/></div>
         <div className="card-top"><span>{label}</span><Icon size={20}/></div>
-        <div className="card-bottom"><span className="card-category">{detail}</span><p>{description}</p><span className="card-open">Open tool <ArrowUpRight size={17}/></span></div>
+        <div className="card-bottom"><span className="card-category">{detail}</span><p>{description}</p><span className="card-open">{id === "map" ? "Create a map" : id === "relief" ? "Create image relief" : "Design wall panels"} <ArrowUpRight size={17}/></span></div>
       </a>)}
     </div>
     <footer className="landing-footer"><span><Boxes size={16}/> DESIGNED FOR MAKING</span><span>MAPS · RELIEF · ARCHITECTURAL SURFACES</span><span>CLIENT-SIDE STUDIO</span></footer>

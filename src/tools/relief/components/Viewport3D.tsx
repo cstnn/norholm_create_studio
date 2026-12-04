@@ -269,7 +269,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     st.camAnim.active = false;
     fitPerspectiveBounds(st.camera, st.controls, bounds,
       { width: element.clientWidth, height: element.clientHeight },
-      { padding: .12, bottomReservePx: 110, minDistance: 170 });
+      { padding: .10, bottomReservePx: 110, minDistance: 80 });
     st.requestRender();
   };
 
@@ -1216,7 +1216,11 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
   return (
     <div className="relative flex-1 h-full w-full bg-[#0B0D11] overflow-hidden select-none">
-      <div className="studio-preview-actions"><button type="button" onClick={() => { manualCameraRef.current = false; fitCurrentView(); }}>Fit model</button><label>View <select aria-label="CAD background" value={stageBackground} onChange={event => setStageBackground(event.target.value as typeof stageBackground)}><option value="graphite">Graphite</option><option value="light">Light studio</option><option value="forest">Forest</option></select></label></div>
+      <div className="studio-preview-toolbar">
+        <button type="button" onClick={() => { manualCameraRef.current = false; fitCurrentView(); }}>Fit model</button>
+        <label>Background <select aria-label="CAD background" value={stageBackground} onChange={event => setStageBackground(event.target.value as typeof stageBackground)}><option value="graphite">Graphite</option><option value="light">Light studio</option><option value="forest">Forest</option></select></label>
+        <span className="studio-preview-dimensions">{settings.pictureWidthMm} × {settings.pictureHeightMm} mm{hasMultiTile ? ` · ${tiles.length} parts` : ''} · {settings.nozzleSizeMm.toFixed(1)} mm nozzle</span>
+      </div>
       {viewMode !== '3d' && (
         <div
           className={
@@ -1276,28 +1280,6 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
           </div>
         </div>
       )}
-
-      <div className="pointer-events-none absolute top-4 right-4 z-10 flex items-center gap-3 rounded-lg bg-[#13161C]/95 border border-white/10 px-3 py-1.5 text-xs text-slate-300">
-        <span className="font-mono tabular-nums">
-          {settings.pictureWidthMm} × {settings.pictureHeightMm} mm
-        </span>
-        {hasMultiTile && (
-          <>
-            <span className="text-white/20" aria-hidden="true">
-              ·
-            </span>
-            <span className="font-mono text-sky-400 tabular-nums">
-              {tiles.length} parts ({tileCols}×{tileRows})
-            </span>
-          </>
-        )}
-        <span className="text-white/20" aria-hidden="true">
-          ·
-        </span>
-        <span className="font-mono tabular-nums">
-          Nozzle {settings.nozzleSizeMm.toFixed(1)} mm
-        </span>
-      </div>
 
       {/* Active Color Region Isolation Bar */}
       {isolatedBandIndex !== null && bands[isolatedBandIndex] && (
@@ -1399,7 +1381,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
             <div className="h-5 w-px bg-white/10 hidden sm:block" />
 
-            <div className="flex items-center gap-2.5">
+            {bands.length > 1 && <div className="studio-explode flex items-center gap-2.5">
               <Layers className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <span className="text-xs text-slate-300 whitespace-nowrap">
                 Explode
@@ -1417,7 +1399,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
               <span className="font-mono text-xs text-slate-400 w-12 text-right tabular-nums">
                 {explodeMm.toFixed(1)}mm
               </span>
-            </div>
+            </div>}
 
             {hasMultiTile && (
               <>
