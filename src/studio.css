@@ -25,3 +25,5 @@
 .tool-relief main>div:nth-child(1)>aside,.tool-relief main>div:nth-child(3)>aside{min-height:0;height:100%!important;overflow:hidden}.tool-relief main>div:nth-child(1)>aside{overflow-y:auto}.tool-relief main>div:nth-child(3)>aside>div.overflow-y-auto{min-height:0;overscroll-behavior:contain}.tool-relief main>div:nth-child(1),.tool-relief main>div:nth-child(3){top:30px}
 /* The wall panel catalogue occupies the whole workspace until a system is selected. */
 .tool-panels:has(.panel-catalogue)~.studio-sidebar-header,.tool-panels:has(.panel-catalogue) .studio-sidebar-header{display:none!important}.tool-host.tool-panels:has(.panel-catalogue)>.studio-sidebar-header{display:none!important}.studio-shell:has(.panel-catalogue) .studio-actions,.studio-shell:has(.panel-catalogue) .studio-config-toggle{display:none!important}
+
+.panel-catalogue .panel-card-description{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}.panel-catalogue [aria-label="Panel systems"]>button{height:112px}.panel-catalogue [aria-label="Panel systems"]>button>span:nth-child(2){min-width:0;max-height:80px;overflow:hidden}

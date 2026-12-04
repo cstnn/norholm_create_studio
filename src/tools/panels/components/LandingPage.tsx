@@ -260,7 +260,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <span className="min-w-0 flex-1">
                   <span className="block text-[10px] uppercase tracking-wider font-semibold text-cyan-300/80 mb-1">{meta.categoryTag}</span>
                   <span className="block text-base font-semibold text-white leading-tight">{meta.fullTitle}</span>
-                  <span className="block text-xs text-slate-400 mt-1 leading-snug line-clamp-2">{meta.cardDescription}</span>
+                  <span className="block panel-card-description text-xs text-slate-400 mt-1 leading-snug">{meta.cardDescription}</span>
                 </span>
                 <ArrowRight className="w-4 h-4 shrink-0 text-slate-500 group-hover:text-cyan-300 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
               </button>
