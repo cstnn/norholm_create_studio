@@ -132,7 +132,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.92;
+    renderer.toneMappingExposure = 0.86;
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
@@ -151,7 +151,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
     scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
     pmremGenerator.dispose();
 
-    const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.2);
+    const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.25);
     keyLight.position.set(150, 220, 120);
     keyLight.castShadow = !isSoftwareGl;
     if (keyLight.castShadow) {
@@ -169,14 +169,14 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
     }
     scene.add(keyLight);
 
-    const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x1e293b, 1.0);
+    const hemiLight = new THREE.HemisphereLight(0xdfe9e5, 0x38423e, 0.65);
     scene.add(hemiLight);
 
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.4);
+    const rimLight = new THREE.DirectionalLight(0xe0ebe6, 0.65);
     rimLight.position.set(-180, 100, -180);
     scene.add(rimLight);
 
-    const ambLight = new THREE.AmbientLight(0xffffff, 0.4);
+    const ambLight = new THREE.AmbientLight(0xffffff, 0.22);
     scene.add(ambLight);
 
     const groundSize = 800;

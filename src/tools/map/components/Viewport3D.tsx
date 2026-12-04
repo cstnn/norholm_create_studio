@@ -168,7 +168,7 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 0.96;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -226,10 +226,10 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
     controlsRef.current = controls;
 
     // 3-Point Studio Lighting Rig (warm key + cool hemi + rim)
-    const hemi = new THREE.HemisphereLight(0xf0f4fa, 0x6b7280, 0.72);
+    const hemi = new THREE.HemisphereLight(0xf0f4fa, 0x6b7280, 0.62);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfff6e9, 1.55);
+    const keyLight = new THREE.DirectionalLight(0xfff6e9, 1.12);
     keyLight.position.set(185, 290, 165);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.set(2048, 2048);
@@ -244,7 +244,7 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
     keyLight.shadow.normalBias = 0.025;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xdce8f8, 0.55);
+    const rimLight = new THREE.DirectionalLight(0xdce8f8, 0.38);
     rimLight.position.set(-190, 140, -170);
     scene.add(rimLight);
 

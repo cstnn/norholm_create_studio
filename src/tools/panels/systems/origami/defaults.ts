@@ -26,7 +26,7 @@ export function buildOrigamiCells(
   gridSize: number,
   activePalette: string[],
   colorMode: GridConfig['colorAssignmentMode'] = 'manual',
-  defaultColor: string = '#bfc4bd',
+  defaultColor: string = '#b5bab2',
   existingCells?: CellData[]
 ): CellData[] {
   const existingMap = new Map<string, CellData>();
@@ -59,7 +59,7 @@ export function buildOrigamiCells(
 export function getOrigamiDefaults(): { config: GridConfig; cells: CellData[] } {
   const gridSize = 3;
   const tileSize = 150;
-  const defaultColor = '#bfc4bd';
+  const defaultColor = '#b5bab2';
 
   const cells = buildOrigamiCells(gridSize, [defaultColor], 'manual', defaultColor);
 
@@ -99,7 +99,7 @@ export function getOrigamiDefaults(): { config: GridConfig; cells: CellData[] } 
       showScrewHoles: false,
       showCenterGusset: false,
       explodedLift: 0,
-      activeColor: '#bfc4bd',
+      activeColor: '#b5bab2',
       toolMode: 'height',
       colorAssignmentMode: 'manual',
       colorCount: 4,
@@ -122,7 +122,7 @@ export function handleOrigamiConfigUpdate(
       nextSize,
       activePalette,
       updates.colorAssignmentMode ?? prevConfig.colorAssignmentMode,
-      updates.activeColor ?? prevConfig.activeColor ?? '#bfc4bd',
+      updates.activeColor ?? prevConfig.activeColor ?? '#b5bab2',
       currentCells
     );
   }

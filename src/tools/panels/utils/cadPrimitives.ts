@@ -9,14 +9,14 @@ import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUti
 import { GridConfig, GridDerivedMetrics } from '../types/grid';
 import { PreviewMeshSpec } from '../systems/types';
 
-export const DEFAULT_LIGHT_GRAY = '#bfc4bd';
+export const DEFAULT_LIGHT_GRAY = '#b5bab2';
 
 export const ALL_FILAMENT_COLORS = [
   { name: 'Safety Orange', hex: '#f97316' },
   { name: 'Cobalt Blue', hex: '#2563eb' },
   { name: 'Cyber Lime', hex: '#84cc16' },
   { name: 'Signal Yellow', hex: '#eab308' },
-  { name: 'Warm Light Gray', hex: '#bfc4bd' },
+  { name: 'Warm Light Gray', hex: '#b5bab2' },
   { name: 'Stealth Gray', hex: '#475569' },
   { name: 'Crimson Red', hex: '#ef4444' },
   { name: 'Teal Cyan', hex: '#06b6d4' },

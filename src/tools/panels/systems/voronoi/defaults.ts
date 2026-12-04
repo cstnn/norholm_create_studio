@@ -14,7 +14,7 @@ export const VORONOI_SIBLING_PATTERNS: VoronoiSiblingPattern[] = [
   'organic',
 ];
 
-export const VORONOI_DEFAULT_COLOR = '#bfc4bd';
+export const VORONOI_DEFAULT_COLOR = '#b5bab2';
 export const VORONOI_DEFAULT_BASE_COLOR = '#cbd5e1';
 
 function buildVoronoiPresetCell(

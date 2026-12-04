@@ -26,7 +26,7 @@ export function buildFlutedCells(
   gridSize: number,
   activePalette: string[],
   colorMode: GridConfig['colorAssignmentMode'] = 'manual',
-  defaultColor: string = '#bfc4bd',
+  defaultColor: string = '#b5bab2',
   existingCells?: CellData[]
 ): CellData[] {
   const existingMap = new Map<string, CellData>();
@@ -59,7 +59,7 @@ export function buildFlutedCells(
 export function getFlutedDefaults(): { config: GridConfig; cells: CellData[] } {
   const gridSize = 2;
   const tileSize = 150;
-  const defaultColor = '#bfc4bd';
+  const defaultColor = '#b5bab2';
 
   const cells = buildFlutedCells(gridSize, [defaultColor], 'manual', defaultColor);
 
@@ -101,7 +101,7 @@ export function getFlutedDefaults(): { config: GridConfig; cells: CellData[] } {
       showScrewHoles: false,
       showCenterGusset: false,
       explodedLift: 0,
-      activeColor: '#bfc4bd',
+      activeColor: '#b5bab2',
       toolMode: 'height',
       colorAssignmentMode: 'manual',
       colorCount: 4,
@@ -124,7 +124,7 @@ export function handleFlutedConfigUpdate(
       nextSize,
       activePalette,
       updates.colorAssignmentMode ?? prevConfig.colorAssignmentMode,
-      updates.activeColor ?? prevConfig.activeColor ?? '#bfc4bd',
+      updates.activeColor ?? prevConfig.activeColor ?? '#b5bab2',
       currentCells
     );
   }

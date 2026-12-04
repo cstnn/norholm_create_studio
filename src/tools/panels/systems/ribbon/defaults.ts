@@ -15,7 +15,7 @@ export const RIBBON_PATTERNS: RibbonPatternType[] = [
 ];
 
 // Crisp architectural light gray matte finish
-export const RIBBON_DEFAULT_COLOR = '#bfc4bd';
+export const RIBBON_DEFAULT_COLOR = '#b5bab2';
 
 // Curated 4x4 composition inspired by the reference architectural fluted ribbon wall:
 // Pairs sweeping curved tracks, corner fans, perpendicular split flutes, and continuous straight runs.

@@ -64,9 +64,9 @@ export const DEFAULT_DIMENSIONS: DimensionsConfig = {
 };
 
 export const DEFAULT_LAYERS: LayerStyleConfig = {
-  baseColor: '#d8d5ca',
+  baseColor: '#d1ccbf',
   buildingsVisible: true,
-  buildingColor: '#c4c6bf',
+  buildingColor: '#b3b8b2',
   waterVisible: true,
   waterColored: true,
   waterColor: '#2e93c9',
