@@ -379,7 +379,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     const floorGeo = new THREE.PlaneGeometry(3600, 3600);
     const floorMat = new THREE.MeshStandardMaterial({
-      color: 0x0b0d11,
+      color: 0xe9ece8,
       roughness: 0.95,
       metalness: 0.0,
       envMapIntensity: 0.1,

@@ -110,8 +110,8 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
     })();
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xe4e8e4);
-    scene.fog = new THREE.FogExp2(0xe4e8e4, 0.0018);
+    scene.background = new THREE.Color(0xcbd3ce);
+    scene.fog = new THREE.FogExp2(0xcbd3ce, 0.00055);
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(
@@ -132,7 +132,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 0.92;
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
