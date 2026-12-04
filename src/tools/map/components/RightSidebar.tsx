@@ -222,7 +222,7 @@ export function RightSidebar({
         <div className="flex items-center justify-between gap-2 text-xs text-zinc-300">
           <span className="truncate font-semibold text-zinc-100">{location.displayName}</span>
           <div className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums whitespace-nowrap shrink-0">
-            <span className="text-zinc-200">
+            <span className="text-zinc-200" title={stats ? "Overall size including frame" : "Map size"} aria-label={stats ? "Overall size including frame" : "Map size"}>
               {stats
                 ? `${stats.outerWidthMm}×${stats.outerHeightMm}mm`
                 : `${dimensions.widthMm}×${effectiveH}mm`}
@@ -356,7 +356,7 @@ export function RightSidebar({
             {/* Section 2: Physical Footprint, Presets & Aspect Lock */}
             <section className="space-y-2.5 border-t border-[#434a56] pt-3.5">
               <div className="flex items-center justify-between gap-1.5">
-                <span className="text-xs font-semibold text-zinc-100">Physical Size</span>
+                <span className="text-xs font-semibold text-zinc-100">Map size</span>
                 {dimensions.mapShape !== 'circle' && dimensions.mapShape !== 'hexagon' ? (
                   <div className="flex items-center gap-1">
                     <button
@@ -402,7 +402,7 @@ export function RightSidebar({
                               : 'text-zinc-300 hover:text-white'
                           }`}
                         >
-                          {dir === 'portrait' ? 'Port' : 'Land'}
+                          {dir === 'portrait' ? 'Portrait' : 'Landscape'}
                         </button>
                       ))}
                     </div>

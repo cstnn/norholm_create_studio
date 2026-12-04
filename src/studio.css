@@ -201,3 +201,31 @@
  .tool-relief:not(.sidebar-closed) main>div:nth-child(1)>aside,.tool-relief:not(.sidebar-closed) main>div:nth-child(3)>aside{width:100%!important}
  .tool-panels:not(.sidebar-closed):not(:has(.panel-catalogue)) .studio-stage-select{display:none}
 }
+
+/* Explicit mobile view choice. */
+.studio-mobile-switch{display:none}
+@media(max-width:760px){
+ .studio-toolbar>.studio-config-toggle{display:none}
+ .studio-tool-title .studio-tool-icon{display:none}
+ .studio-tool-title strong{font-size:12px}
+ .studio-mobile-switch{display:flex;align-items:center;margin-left:auto;border:1px solid var(--line);border-radius:8px;padding:2px;background:#f3f5f2;flex:none}
+ .studio-mobile-switch button{font-size:11px;padding:6px 7px;border-radius:6px;color:var(--muted);background:transparent;white-space:nowrap}
+ .studio-mobile-switch button[aria-pressed=true]{color:var(--accent);background:white;box-shadow:0 1px 2px #0000000d}
+ .studio-toolbar .studio-actions button{width:29px;height:32px}
+}
+
+/* Shared preview controls and mid-width map positioning */
+.studio-preview-actions{position:absolute;z-index:25;top:14px;right:14px;display:flex;gap:6px;align-items:center}
+.studio-preview-actions button,.studio-preview-actions select,.studio-view-menu{background:#fff;color:#24312b;border:1px solid #d9dfd9;border-radius:6px;padding:6px 9px;font:600 12px Inter,system-ui,sans-serif}
+.studio-preview-actions button{cursor:pointer}
+.studio-view-menu{position:absolute;top:14px;right:14px;z-index:30;min-width:100px}
+.studio-view-menu>summary{cursor:pointer}
+.studio-view-menu button,.studio-view-menu label{display:block;width:100%;margin-top:8px;color:#24312b}
+.studio-view-menu select{max-width:100%;color:#24312b;background:#fff}
+@media(min-width:761px) and (max-width:1100px){
+  .studio-map-search-row{display:flex;flex-direction:column;align-items:stretch}
+  .studio-map-search-row form{width:100%;max-width:none}
+  .studio-map-position{width:100%;justify-content:flex-end}
+}
+@media(max-width:760px){.studio-preview-actions{top:8px;right:8px}.studio-view-menu{top:8px;right:8px}}
+.tool-relief aside .text-sky-300\/90,.tool-relief aside .text-cyan-300{color:#33413c!important}

@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { fitPerspectiveBounds } from '../../../cameraFit';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { buildMapAssembly, type MapSceneAssembly } from '../lib/geometryBuilder';
@@ -94,6 +95,7 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
 ) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [contextLost, setContextLost] = useState(false);
+  const [stageBackground, setStageBackground] = useState<'graphite'|'light'|'forest'>('graphite');
 
   const sceneRef = useRef<THREE.Scene | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
@@ -107,13 +109,11 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
     const element = mountRef.current;
     const assembly = assemblyRef.current;
     if (!camera || !controls || !element || !assembly) return;
-    const span = Math.max(assembly.stats.outerWidthMm, assembly.stats.outerHeightMm);
-    const aspect = Math.max(.45, element.clientWidth / Math.max(1, element.clientHeight));
-    const distance = Math.min(3000, Math.max(320, span * 1.65 / Math.min(1, aspect)));
     camTransitionRef.current.active = false;
-    controls.target.set(0, 8, 0);
-    camera.position.copy(new THREE.Vector3(.75, .9, .9).normalize().multiplyScalar(distance));
-    controls.update();
+    assembly.root.updateMatrixWorld(true);
+    fitPerspectiveBounds(camera, controls, new THREE.Box3().setFromObject(assembly.root),
+      { width: element.clientWidth, height: element.clientHeight },
+      { padding: .12, bottomReservePx: 42, minDistance: 170 });
     requestRenderRef.current();
   };
   const assemblyRef = useRef<MapSceneAssembly | null>(null);
@@ -212,7 +212,7 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
     canvas.addEventListener('webglcontextrestored', handleRestored);
 
     const scene = new THREE.Scene();
-    const bgHex = 0x29483d;
+    const bgHex = 0x353c3a;
     scene.background = new THREE.Color(bgHex);
     scene.fog = new THREE.Fog(bgHex, 1500, 4200);
     sceneRef.current = scene;
@@ -397,7 +397,7 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      if (!manualCameraRef.current) fitMap();
+      fitMap();
       requestRender();
     });
     resizeObserver.observe(container);
@@ -431,6 +431,15 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
       }
     };
   }, []);
+
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    const color = stageBackground === 'light' ? 0xe9ebe6 : stageBackground === 'forest' ? 0x29483d : 0x353c3a;
+    scene.background = new THREE.Color(color);
+    scene.fog = new THREE.Fog(color, 1500, 4200);
+    requestRenderRef.current();
+  }, [stageBackground]);
 
   // Structural geometry rebuild when map data, physical dimensions, scale, border crop, frame backplate, or nameplate geometry change
   useEffect(() => {
@@ -667,5 +676,5 @@ export const Viewport3D = forwardRef<Viewport3DHandle, Viewport3DProps>(function
     );
   }
 
-  return <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />;
+  return <div className="relative w-full h-full"><div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" /><div className="studio-preview-actions"><button type="button" onClick={() => { manualCameraRef.current = false; fitMap(); }}>Fit model</button><label>View <select aria-label="CAD background" value={stageBackground} onChange={event => setStageBackground(event.target.value as typeof stageBackground)}><option value="graphite">Graphite</option><option value="light">Light studio</option><option value="forest">Forest</option></select></label></div></div>;
 });

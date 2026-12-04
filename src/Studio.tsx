@@ -41,17 +41,17 @@ export default function Studio() {
   const [reliefPanel, setReliefPanel] = useState<'create'|'layers'>('create');
   const [sidebarOpen, setSidebarOpen] = useState(() => !window.matchMedia('(max-width:900px)').matches);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [exportReady, setExportReady] = useState(true);
+  const [exportState, setExportState] = useState<{status:'preparing'|'ready'|'exporting'|'blocked'; reason?:string}>({status:'preparing'});
   useEffect(() => {
     const onHash = () => { setRoute(initialRoute()); setSidebarOpen(!window.matchMedia('(max-width:900px)').matches); };
     addEventListener('hashchange', onHash);
     return () => removeEventListener('hashchange', onHash);
   }, []);
   useEffect(() => {
-    setExportReady(route !== 'relief');
+    setExportState({status:'preparing'});
     const onExportState = (event: Event) => {
-      const state = (event as CustomEvent<{tool: Tool; ready: boolean}>).detail;
-      if (state.tool === route) setExportReady(state.ready);
+      const state = (event as CustomEvent<{tool: Tool; status:'preparing'|'ready'|'exporting'|'blocked'; reason?:string}>).detail;
+      if (state.tool === route) setExportState({status:state.status,reason:state.reason});
     };
     addEventListener(STUDIO_EXPORT_STATE_EVENT, onExportState);
     return () => removeEventListener(STUDIO_EXPORT_STATE_EVENT, onExportState);
@@ -61,16 +61,17 @@ export default function Studio() {
   return <div className="studio-shell">
     <header className="studio-header">
       <a className="studio-brand" href="#home" aria-label="NORHOLM Digital Workshop home"><img src={`${import.meta.env.BASE_URL}brand/norholm-icon.png`} alt=""/><span>NORHOLM <strong>Digital Workshop</strong></span></a>
-      <nav className="studio-nav" aria-label="Tools"><a href="#home" className={route === 'home' ? 'selected' : ''} aria-current={route === 'home' ? 'page' : undefined}>Overview</a>{tools.map(({id,label,Icon}) => <a key={id} href={`#${id}`} className={route === id ? 'selected' : ''} aria-current={route === id ? 'page' : undefined}><Icon size={17}/><span>{label}</span></a>)}</nav>
+      <nav className="studio-nav" aria-label="Tools"><a href="#home" className={route === 'home' ? 'selected' : ''} aria-current={route === 'home' ? 'page' : undefined}>Overview</a>{tools.map(({id,label,Icon}) => <a key={id} href={`#${id}`} aria-label={label} className={route === id ? 'selected' : ''} aria-current={route === id ? 'page' : undefined}><Icon size={17}/><span>{label}</span></a>)}</nav>
     </header>
     {active && <div className="studio-toolbar">
       <div className="studio-tool-title"><span className="studio-tool-icon"><active.Icon size={18}/></span><div><strong>{active.label}</strong><small>{active.detail}</small></div></div>
-      <button className="studio-config-toggle" onClick={() => setSidebarOpen(v => !v)} aria-label={sidebarOpen ? 'Show preview' : 'Show configuration'} aria-expanded={sidebarOpen}><SlidersHorizontal size={17}/><span className="studio-config-label">Configuration</span><span className="studio-mobile-view-label">{sidebarOpen ? 'Preview' : 'Settings'}</span>{sidebarOpen ? <ChevronUp size={14}/> : <ChevronDown size={14}/>}</button>
+      <button className="studio-config-toggle" onClick={() => setSidebarOpen(v => !v)} aria-label={sidebarOpen ? 'Hide configuration' : 'Show configuration'} aria-expanded={sidebarOpen}><SlidersHorizontal size={17}/><span className="studio-config-label">Configuration</span>{sidebarOpen ? <ChevronUp size={14}/> : <ChevronDown size={14}/>}</button>
+      <div className="studio-mobile-switch" role="group" aria-label="Tool view"><button type="button" aria-pressed={sidebarOpen} onClick={() => setSidebarOpen(true)}>Settings</button><button type="button" aria-pressed={!sidebarOpen} onClick={() => setSidebarOpen(false)}>Preview</button></div>
       <div className="studio-actions">
         <input ref={inputRef} className="sr-only" type="file" accept=".json,application/json" aria-label="Import configuration JSON" onChange={event => {const file=event.target.files?.[0]; if(file) dispatchStudioCommand({action:'importConfig',file}); event.target.value='';}}/>
         <button type="button" onClick={() => inputRef.current?.click()} title="Import configuration JSON"><FileUp size={16}/><span>Import config</span></button>
         <button type="button" onClick={() => dispatchStudioCommand({action:'exportConfig'})} title="Export configuration JSON"><FileDown size={16}/><span>Export config</span></button>
-        <button type="button" className="primary" disabled={!exportReady} onClick={() => dispatchStudioCommand({action:'export3mf'})} title={exportReady ? 'Export 3MF' : 'Preparing 3MF geometry'}><Download size={16}/><span>Export 3MF</span></button>
+        <button type="button" className="primary" disabled={exportState.status !== 'ready'} onClick={() => dispatchStudioCommand({action:'export3mf'})} title={exportState.reason ?? ({preparing:'Preparing 3MF geometry',ready:'Export 3MF',exporting:'Exporting 3MF',blocked:'Export unavailable'}[exportState.status])}><Download size={16}/><span>Export 3MF</span></button>
       </div>
     </div>}
     {Current && active ? <div className={`tool-host tool-${route} relief-${reliefPanel} ${sidebarOpen ? '' : 'sidebar-closed'}`} key={route}>

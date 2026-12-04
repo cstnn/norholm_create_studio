@@ -7,6 +7,7 @@
 
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
+import { fitPerspectiveBounds } from '../../../cameraFit';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
@@ -40,6 +41,7 @@ interface ThreeCanvasProps {
   onToolModeChange: (mode: ToolMode) => void;
   onConfigChange?: (updates: Partial<GridConfig>) => void;
   onPrintabilityChange?: (result: PrintabilityValidationResult) => void;
+  onGenerationChange?: (active: boolean) => void;
   cameraPresetTrigger?: CameraPreset | null;
   onCameraPresetHandled?: () => void;
 }
@@ -52,6 +54,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
   onToolModeChange,
   onConfigChange,
   onPrintabilityChange,
+  onGenerationChange,
   cameraPresetTrigger,
   onCameraPresetHandled,
 }) => {
@@ -66,16 +69,15 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
   const lastCompositionRef = useRef('');
   const [stageBackground, setStageBackground] = useState<'graphite'|'light'|'forest'>('graphite');
   const fitComposition = () => {
-    const camera = cameraRef.current;
-    const controls = controlsRef.current;
-    const container = containerRef.current;
+    const camera = cameraRef.current, controls = controlsRef.current, container = containerRef.current;
     if (!camera || !controls || !container) return;
-    const span = Math.max(boundsRef.current.width, boundsRef.current.depth, configRef.current.dimensions.width, configRef.current.dimensions.depth);
-    const aspect = Math.max(.45, container.clientWidth / Math.max(1, container.clientHeight));
-    const distance = Math.min(1800, Math.max(260, span * 2.6 / Math.min(1, aspect)));
-    controls.target.set(0, Math.min(20, span * .1), 0);
-    camera.position.copy(new THREE.Vector3(1, 1.15, 1.35).normalize().multiplyScalar(distance));
-    controls.update();
+    const bounds = new THREE.Box3();
+    managedMeshesRef.current.forEach(mesh => bounds.expandByObject(mesh));
+    if (bounds.isEmpty()) {
+      const width = boundsRef.current.width, depth = boundsRef.current.depth;
+      bounds.set(new THREE.Vector3(-width/2, -2, -depth/2), new THREE.Vector3(width/2, 20, depth/2));
+    }
+    fitPerspectiveBounds(camera, controls, bounds, { width: container.clientWidth, height: container.clientHeight }, { padding: .12, bottomReservePx: 90, minDistance: 170 });
   };
 
   // Tracked scene objects for lifecycle, raycasting, and smooth exploded lift
@@ -85,6 +87,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
   const boundsRef = useRef<{ width: number; depth: number }>({ width: 200, depth: 200 });
   const dimensionGroupRef = useRef<THREE.Group | null>(null);
   const [isComputingMesh, setIsComputingMesh] = useState(false);
+  useEffect(() => onGenerationChange?.(isComputingMesh), [isComputingMesh, onGenerationChange]);
 
   // Hover state
   const hoveredCellIdRef = useRef<string | null>(null);
@@ -222,7 +225,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
-      if (!manualCameraRef.current) fitComposition();
+      fitComposition();
     };
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
@@ -678,7 +681,12 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
         }
       }}
     >
-      <label className="studio-stage-select absolute top-24 right-4 z-20 rounded-md bg-white px-2 py-1 text-xs text-zinc-800 border border-zinc-200">Stage <select value={stageBackground} onChange={event => setStageBackground(event.target.value as 'graphite'|'light'|'forest')} aria-label="CAD background"><option value="graphite">Graphite</option><option value="light">Light studio</option><option value="forest">Forest</option></select></label>
+      <details className="studio-view-menu">
+        <summary>View</summary>
+        <button type="button" onClick={fitComposition}>Fit model</button>
+        <label>Background <select value={stageBackground} onChange={event => setStageBackground(event.target.value as 'graphite'|'light'|'forest')} aria-label="CAD background"><option value="graphite">Graphite</option><option value="light">Light studio</option><option value="forest">Forest</option></select></label>
+        {onConfigChange && <details><summary>Diagnostics</summary><button type="button" onClick={() => onConfigChange({ showConnectorDebug: !config.showConnectorDebug })}>Connector fit {config.showConnectorDebug ? 'on' : 'off'}</button></details>}
+      </details>
       {/* Interactive Tool Switcher for grid-cell systems */}
       {telemetry.supportsInteractiveClick && (
         <div className="absolute top-20 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 pointer-events-auto max-w-[92vw]">
@@ -692,7 +700,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>
+              <span className="sr-only">Edit tile elevation or rotation</span><span aria-hidden="true">Rotate</span><span className="hidden">
                 {config.panelSystem === 'topo' ||
                 config.panelSystem === 'ashlar' ||
                 (config.panelSystem === 'voronoi' && config.voronoiContinuityMode === 'global') ||
@@ -750,7 +758,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
                 }`}
               >
                 <Paintbrush className="w-3.5 h-3.5" />
-                <span>{config.panelSystem === 'bauhaus' ? 'Assign Shape' : 'Paint Pattern'}</span>
+                <span>Pattern</span>
               </button>
             )}
 
@@ -763,7 +771,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
               }`}
             >
               <Palette className="w-3.5 h-3.5" />
-              <span>Click to Paint Color</span>
+              <span>Color</span>
             </button>
           </div>
 
@@ -1203,36 +1211,6 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
           )}
         </div>
       )}
-      {/* Connector Fit Debug Quick Toggle & M/F Legend */}
-      {onConfigChange && (
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 pointer-events-auto">
-          {config.showConnectorDebug && (
-            <div className="flex items-center gap-4 px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl shadow-xl text-xs text-slate-200">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-sm bg-[#ff00ff] border border-white/30 shrink-0" />
-                <span>Male Connector / Key</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-sm bg-[#facc15] border border-white/30 shrink-0" />
-                <span>Female Socket / Pocket</span>
-              </div>
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={() => onConfigChange({ showConnectorDebug: !config.showConnectorDebug })}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold border shadow-lg cursor-pointer transition-colors ${
-              config.showConnectorDebug
-                ? 'bg-fuchsia-600 text-white border-fuchsia-400'
-                : 'bg-slate-900 text-slate-200 border-slate-700 hover:bg-slate-800 hover:text-white'
-            }`}
-          >
-            <Eye className="w-3.5 h-3.5" />
-            <span>{config.showConnectorDebug ? 'Fit Debug: ON (X-Ray)' : 'Fit Debug (M/F)'}</span>
-          </button>
-        </div>
-      )}
-
       {isComputingMesh && (
         <div className="fixed bottom-14 left-6 z-20 flex items-center gap-2 px-3 py-1.5 bg-slate-900/95 border border-cyan-500/40 rounded-lg text-[11px] font-mono text-cyan-300 shadow-lg backdrop-blur-sm pointer-events-none">
           <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-400" />

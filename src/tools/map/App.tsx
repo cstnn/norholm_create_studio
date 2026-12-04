@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { STUDIO_COMMAND_EVENT, type StudioCommand } from '../../studioCommands';
+import { STUDIO_COMMAND_EVENT, STUDIO_EXPORT_STATE_EVENT, type StudioCommand } from '../../studioCommands';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { RightSidebar } from './components/RightSidebar';
@@ -156,6 +156,8 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const exportStatus = isExporting ? 'exporting' : isLoading ? 'preparing' : 'ready';
+  useEffect(() => { window.dispatchEvent(new CustomEvent(STUDIO_EXPORT_STATE_EVENT, { detail: { tool: 'map', status: exportStatus } })); }, [exportStatus]);
 
   const frameDisabledBySize =
     Math.max(
@@ -820,13 +822,13 @@ export default function App() {
   useEffect(() => {
     const onCommand = (event: Event) => {
       const command = (event as CustomEvent<StudioCommand>).detail;
-      if (command.action === 'export3mf') void handleExport3mf();
+      if (command.action === 'export3mf' && exportStatus === 'ready') void handleExport3mf();
       if (command.action === 'exportConfig') handleExportConfig();
       if (command.action === 'importConfig') void command.file.text().then(handleImportConfig);
     };
     window.addEventListener(STUDIO_COMMAND_EVENT, onCommand);
     return () => window.removeEventListener(STUDIO_COMMAND_EVENT, onCommand);
-  }, [handleExport3mf, handleExportConfig, handleImportConfig]);
+  }, [handleExport3mf, handleExportConfig, handleImportConfig, exportStatus]);
 
   return (
     <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-[#4e535c]">

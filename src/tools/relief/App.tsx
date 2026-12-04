@@ -160,6 +160,7 @@ export default function App() {
     () => new Uint8Array(gridW * gridH)
   );
   const [bandGeometries, setBandGeometries] = useState<BandGeometryData[]>([]);
+  const [completedArtworkKey, setCompletedArtworkKey] = useState<string | null>(null);
   const [tiles, setTiles] = useState<PictureTileData[]>([]);
   const [frameGeometry, setFrameGeometry] = useState<FrameGeometryData | null>(
     null
@@ -176,8 +177,8 @@ export default function App() {
 
   const canExport = !processingStatus.active && !isExporting && bandGeometries.length > 0 && validationReport?.valid !== false;
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent(STUDIO_EXPORT_STATE_EVENT, { detail: { tool: 'relief', ready: canExport } }));
-  }, [canExport]);
+    window.dispatchEvent(new CustomEvent(STUDIO_EXPORT_STATE_EVENT, { detail: { tool: 'relief', status: isExporting ? 'exporting' : processingStatus.active ? 'preparing' : validationReport?.valid === false ? 'blocked' : canExport ? 'ready' : 'preparing', reason: validationReport?.valid === false ? validationReport.errors[0] : undefined } }));
+  }, [canExport, isExporting, processingStatus.active, validationReport]);
 
   useEffect(() => {
     try {
@@ -355,6 +356,7 @@ export default function App() {
         lastGridRef.current = res.quantizedGrid;
         setQuantizedGrid(res.quantizedGrid);
         setBandGeometries(res.bandGeometries);
+        setCompletedArtworkKey(sourcePreviewUrl);
         setTiles(res.tiles);
         setFrameGeometry(res.frameGeometry);
         setBackPlateGeometry(res.backPlateGeometry);
@@ -1051,6 +1053,7 @@ export default function App() {
         >
           <Viewport3D
             bandGeometries={bandGeometries}
+            fitKey={completedArtworkKey}
             tiles={tiles}
             frameGeometry={frameGeometry}
             backPlateGeometry={backPlateGeometry}

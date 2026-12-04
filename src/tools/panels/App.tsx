@@ -5,7 +5,7 @@
  * and ZIP packaging to the geometry Web Worker (`geometryWorkerClient`).
  */
 
-import { STUDIO_COMMAND_EVENT, type StudioCommand } from '../../studioCommands';
+import { STUDIO_COMMAND_EVENT, STUDIO_EXPORT_STATE_EVENT, type StudioCommand } from '../../studioCommands';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CameraPreset,
@@ -165,6 +165,8 @@ export default function App() {
   const [showToast, setShowToast] = useState(false);
   const [configToast, setConfigToast] = useState<{ message: string; isError?: boolean } | null>(null);
   const [isExportingZip, setIsExportingZip] = useState(false);
+  const [isExporting3mf, setIsExporting3mf] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(true);
   const [isRunningAudit, setIsRunningAudit] = useState(false);
 
   const [customPresets, setCustomPresets] = useState<DesignPresetDefinition[]>(() =>
@@ -698,7 +700,7 @@ export default function App() {
     [config, cells]
   );
 
-  const handleExport3MF = () => void runValidatedExport('3mf', '3mf');
+  const handleExport3MF = async () => { if (isExporting3mf) return; setIsExporting3mf(true); try { await runValidatedExport('3mf', '3mf'); } finally { setIsExporting3mf(false); } };
   const handleExportBaseStl = () => void runValidatedExport('base-stl', 'stl');
   const handleExportBlocksStl = () => void runValidatedExport('blocks-stl', 'stl');
   const handleExportDucktailKey = () => void runValidatedExport('key-stl', 'stl');
@@ -785,12 +787,14 @@ export default function App() {
     );
   };
 
-  const isExportBlocked = Boolean(repairReport && !repairReport.exportAllowed);
+  const isExportBlocked = Boolean(repairReport && !repairReport.exportAllowed) || Boolean(printability && !printability.isPrintable);
+  const exportStatus = isExportBlocked ? 'blocked' : isExporting3mf || isExportingZip ? 'exporting' : isGenerating ? 'preparing' : 'ready';
+  useEffect(() => { window.dispatchEvent(new CustomEvent(STUDIO_EXPORT_STATE_EVENT, { detail: { tool: 'panels', status: exportStatus, reason: isExportBlocked ? 'Geometry validation blocked export' : undefined } })); }, [exportStatus, isExportBlocked]);
 
   useEffect(() => {
     const onCommand = (event: Event) => {
       const command = (event as CustomEvent<StudioCommand>).detail;
-      if (command.action === 'export3mf') handleExport3MF();
+      if (command.action === 'export3mf' && exportStatus === 'ready') void handleExport3MF();
       if (command.action === 'exportConfig') handleExportConfig();
       if (command.action === 'importConfig') handleImportConfigFile(command.file);
     };
@@ -847,6 +851,7 @@ export default function App() {
         onToolModeChange={(toolMode) => handleConfigChange({ toolMode })}
         onConfigChange={handleConfigChange}
         onPrintabilityChange={setWorkerPrintability}
+        onGenerationChange={setIsGenerating}
         cameraPresetTrigger={cameraPreset}
         onCameraPresetHandled={() => setCameraPreset(null)}
       />

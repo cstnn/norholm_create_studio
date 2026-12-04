@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { fitPerspectiveBounds } from '../../../cameraFit';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
@@ -42,6 +43,7 @@ interface Viewport3DProps {
   isolatedBandIndex?: number | null;
   onClearIsolation?: () => void;
   processingStatus?: ProcessingStatus;
+  fitKey?: string | null;
   onCancelProcessing?: () => void;
 }
 
@@ -201,6 +203,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   isolatedBandIndex = null,
   onClearIsolation,
   processingStatus,
+  fitKey,
   onCancelProcessing,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -211,6 +214,8 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
   const [showGridPlate, setShowGridPlate] = useState(true);
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const [stageBackground, setStageBackground] = useState<'graphite'|'light'|'forest'>('graphite');
+  const lastArtworkRef = useRef<string | null | undefined>(undefined);
 
   const hasMultiTile = tiles.length > 1;
   const tileCols = hasMultiTile ? tiles[0].cols : 1;
@@ -256,13 +261,15 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     const st = sceneRef.current;
     const element = mountRef.current;
     if (!st || !element) return;
-    const { width, height } = fitSizeRef.current;
-    const aspect = Math.max(.45, element.clientWidth / Math.max(1, element.clientHeight));
-    const distance = Math.min(1800, Math.max(270, Math.max(width, height) * 1.95 / Math.min(1, aspect)));
+    const bounds = new THREE.Box3();
+    st.reliefGroup.updateMatrixWorld(true);
+    bounds.union(new THREE.Box3().setFromObject(st.reliefGroup));
+    bounds.union(new THREE.Box3().setFromObject(st.plateTopMesh));
+    bounds.union(new THREE.Box3().setFromObject(st.bezelMesh));
     st.camAnim.active = false;
-    st.controls.target.set(0, 2, 0);
-    st.camera.position.copy(new THREE.Vector3(154, 174, 184).normalize().multiplyScalar(distance));
-    st.controls.update();
+    fitPerspectiveBounds(st.camera, st.controls, bounds,
+      { width: element.clientWidth, height: element.clientHeight },
+      { padding: .12, bottomReservePx: 110, minDistance: 170 });
     st.requestRender();
   };
 
@@ -303,8 +310,8 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#29483D');
-    scene.fog = new THREE.Fog('#29483D', 1000, 2400);
+    scene.background = new THREE.Color('#353C3A');
+    scene.fog = new THREE.Fog('#353C3A', 1000, 2400);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -396,12 +403,13 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     const floorGeo = new THREE.PlaneGeometry(3600, 3600);
     const floorMat = new THREE.MeshStandardMaterial({
-      color: 0x29483d,
+      color: 0x353c3a,
       roughness: 0.95,
       metalness: 0.0,
       envMapIntensity: 0.1,
     });
     const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.name = 'studio-floor';
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.95;
     floor.receiveShadow = !isSoftwareGl;
@@ -641,7 +649,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
-        if (!manualCameraRef.current) fitCurrentView();
+        fitCurrentView();
         requestRender();
       }
     });
@@ -708,6 +716,17 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     }
     st.requestRender();
   }, [settings.pictureWidthMm, settings.pictureHeightMm]);
+
+  useEffect(() => {
+    const st = sceneRef.current;
+    if (!st) return;
+    const color = stageBackground === 'light' ? 0xe9ebe6 : stageBackground === 'forest' ? 0x29483d : 0x353c3a;
+    st.scene.background = new THREE.Color(color);
+    st.scene.fog = new THREE.Fog(color, 1000, 2400);
+    const floor = st.scene.getObjectByName('studio-floor') as THREE.Mesh | undefined;
+    if (floor) (floor.material as THREE.MeshStandardMaterial).color.setHex(color);
+    st.requestRender();
+  }, [stageBackground]);
 
   // Update 3D band meshes (single or tiled), independent frame, and back plate
   useEffect(() => {
@@ -1069,10 +1088,16 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     }
 
     st.reliefGroup.position.y = lowestLocalY < 0 ? -lowestLocalY : 0;
+    if (st.bandEntries.length > 0 && fitKey !== lastArtworkRef.current) {
+      lastArtworkRef.current = fitKey;
+      manualCameraRef.current = false;
+      fitCurrentView();
+    }
 
     st.requestRender();
   }, [
     bandGeometries,
+    fitKey,
     tiles,
     frameGeometry,
     backPlateGeometry,
@@ -1191,6 +1216,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
   return (
     <div className="relative flex-1 h-full w-full bg-[#0B0D11] overflow-hidden select-none">
+      <div className="studio-preview-actions"><button type="button" onClick={() => { manualCameraRef.current = false; fitCurrentView(); }}>Fit model</button><label>View <select aria-label="CAD background" value={stageBackground} onChange={event => setStageBackground(event.target.value as typeof stageBackground)}><option value="graphite">Graphite</option><option value="light">Light studio</option><option value="forest">Forest</option></select></label></div>
       {viewMode !== '3d' && (
         <div
           className={
