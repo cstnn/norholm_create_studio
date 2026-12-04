@@ -9,10 +9,10 @@ const modules = {
 };
 type Tool = keyof typeof modules;
 type Route = Tool | 'home';
-const tools: {id: Tool; label: string; detail: string; description: string; Icon: typeof Map; number: string}[] = [
-  {id: 'map', label: 'Map Create', detail: 'City maps', description: 'Turn places into layered, printable 3D maps with terrain, streets, buildings and frames.', Icon: Map, number: '01'},
-  {id: 'relief', label: 'ChromaLayer', detail: 'Image relief', description: 'Transform an image into a color-layered relief with filament planning and print-ready plates.', Icon: Layers3, number: '02'},
-  {id: 'panels', label: 'Wall Panels', detail: 'Modular surfaces', description: 'Explore 25 parametric tile systems, tune the geometry and compose architectural surfaces.', Icon: Grid3X3, number: '03'},
+const tools: {id: Tool; label: string; detail: string; description: string; Icon: typeof Map}[] = [
+  {id: 'map', label: 'Map Create', detail: 'City maps', description: 'Turn places into layered, printable 3D maps with terrain, streets, buildings and frames.', Icon: Map},
+  {id: 'relief', label: 'ChromaLayer', detail: 'Image relief', description: 'Transform an image into a color-layered relief with filament planning and print-ready plates.', Icon: Layers3},
+  {id: 'panels', label: 'Wall Panels', detail: 'Modular surfaces', description: 'Explore 25 parametric tile systems, tune the geometry and compose architectural surfaces.', Icon: Grid3X3},
 ];
 function initialRoute(): Route {
   const key = location.hash.slice(1).split('/')[0];
@@ -27,10 +27,10 @@ function Landing() {
       <a className="landing-start" href="#map">Explore the tools <ArrowUpRight size={18}/></a>
     </div>
     <div className="landing-grid" id="tools" aria-label="Creation tools">
-      {tools.map(({id,label,detail,description,Icon,number}) => <a className={`tool-card card-${id}`} href={`#${id}`} key={id}>
+      {tools.map(({id,label,detail,description,Icon}) => <a className={`tool-card card-${id}`} href={`#${id}`} key={id}>
         <div className="card-art" aria-hidden="true"><div className="art-grid"/><div className="art-object"><span/><span/><span/><span/><span/></div></div>
-        <div className="card-top"><span>{number} / CREATE TOOL</span><Icon size={20}/></div>
-        <div className="card-bottom"><span className="card-category">{detail}</span><h2>{label}</h2><p>{description}</p><span className="card-open">Open tool <ArrowUpRight size={17}/></span></div>
+        <div className="card-top"><span>{label}</span><Icon size={20}/></div>
+        <div className="card-bottom"><span className="card-category">{detail}</span><p>{description}</p><span className="card-open">Open tool <ArrowUpRight size={17}/></span></div>
       </a>)}
     </div>
     <footer className="landing-footer"><span><Boxes size={16}/> DESIGNED FOR MAKING</span><span>MAPS · RELIEF · ARCHITECTURAL SURFACES</span><span>CLIENT-SIDE STUDIO</span></footer>
@@ -50,7 +50,7 @@ export default function Studio() {
   const Current = route === 'home' ? null : modules[route];
   return <div className="studio-shell">
     <header className="studio-header">
-      <a className="studio-brand" href="#home" aria-label="NORHOLM Create Studio home"><img src={`${import.meta.env.BASE_URL}brand/norholm-icon.png`} alt=""/><span>NORHOLM <strong>Create Studio</strong></span></a>
+      <a className="studio-brand" href="#home" aria-label="NORHOLM Digital Workshop home"><img src={`${import.meta.env.BASE_URL}brand/norholm-icon.png`} alt=""/><span>NORHOLM <strong>Digital Workshop</strong></span></a>
       <nav className="studio-nav" aria-label="Tools"><a href="#home" className={route === 'home' ? 'selected' : ''} aria-current={route === 'home' ? 'page' : undefined}>Overview</a>{tools.map(({id,label,Icon}) => <a key={id} href={`#${id}`} className={route === id ? 'selected' : ''} aria-current={route === id ? 'page' : undefined}><Icon size={17}/><span>{label}</span></a>)}</nav>
       {route !== 'home' && <button className="studio-config-toggle" onClick={() => setSidebarOpen(v => !v)} aria-label={sidebarOpen ? 'Hide configuration' : 'Show configuration'} aria-expanded={sidebarOpen}><SlidersHorizontal size={17}/><span>Configuration</span>{sidebarOpen ? <ChevronUp size={14}/> : <ChevronDown size={14}/>}</button>}
     </header>

@@ -1,4 +1,4 @@
-name: Build and deploy NORHOLM Create Studio
+name: Build and deploy NORHOLM Digital Workshop
 on:
   push:
     branches: [main]

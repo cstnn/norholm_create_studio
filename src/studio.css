@@ -68,3 +68,7 @@
 /* Keep relief view controls beside, rather than beneath, the shared configuration header. */
 .tool-relief>div>header{padding-left:370px!important}
 @media(max-width:900px){.tool-relief>div>header{padding-left:12px!important}.tool-relief>div>header nav{display:none!important}}
+
+/* Workshop identity and a muted terracotta CAD stage for pale geometry. */
+.card-top{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}.card-bottom .card-category{display:block;margin-bottom:12px}.card-bottom p{min-height:84px;font-size:15px}.card-art{inset:30px 0 42%;background:#f2f5f2}
+.tool-map main,.tool-relief main>div:nth-child(2),.tool-panels canvas,.tool-relief main>div:nth-child(2)>div{background:#78645a!important}.tool-map main .pointer-events-none.absolute,.tool-map main .pointer-events-none.absolute span{color:white!important;text-shadow:0 1px 2px #4d3e3799!important}

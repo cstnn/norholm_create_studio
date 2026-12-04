@@ -286,8 +286,8 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#F3F4F1');
-    scene.fog = new THREE.Fog('#E4E8E4', 1000, 2400);
+    scene.background = new THREE.Color('#78645A');
+    scene.fog = new THREE.Fog('#78645A', 1000, 2400);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -379,7 +379,7 @@ export const Viewport3D: React.FC<Viewport3DProps> = ({
 
     const floorGeo = new THREE.PlaneGeometry(3600, 3600);
     const floorMat = new THREE.MeshStandardMaterial({
-      color: 0xe9ece8,
+      color: 0x78645a,
       roughness: 0.95,
       metalness: 0.0,
       envMapIntensity: 0.1,

@@ -1,4 +1,4 @@
-# NORHOLM Create Studio
+# NORHOLM Digital Workshop
 
 One static React/Vite frontend with three independent design tools. No application server or account is required.
 
@@ -19,7 +19,7 @@ npm run build
 npm run dev
 ```
 
-The production artifact is `dist/`. The GitHub Actions workflow builds and deploys `dist/` to GitHub Pages under `/norholm_create_studio/`. The app uses hash navigation (`#map`, `#relief`, `#panels`) so direct tool links work on static hosting.
+The production artifact is `dist/`. The GitHub Actions workflow builds and deploys `dist/` to GitHub Pages under `/norholm_digital_workshop/`. The app uses hash navigation (`#map`, `#relief`, `#panels`) so direct tool links work on static hosting.
 
 ## Migration and verification
 
